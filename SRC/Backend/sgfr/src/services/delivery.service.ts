@@ -245,7 +245,7 @@ export class DeliveryService {
     } as any);
 
     await delivery.save();
-    return delivery;
+    return await DeliveryModel.findById(id).populate('customer');
   }
 
   async delete(id: string) {

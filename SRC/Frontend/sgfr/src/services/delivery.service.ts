@@ -11,6 +11,7 @@ import type {
 export interface DeliveryQueryParams {
   page?: number;
   limit?: number;
+  search?: string;
   status?: string;
   customer?: string;
   timeRange?: string;

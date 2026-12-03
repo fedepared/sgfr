@@ -27,6 +27,9 @@ apiClient.interceptors.request.use(
 apiClient.interceptors.response.use(
   (response) => response,
   (error: AxiosError<{ message?: string; error?: string }>) => {
+    if (axios.isCancel(error)) {
+      return Promise.reject(error);
+    }
     if (error.response?.status === 401) {
       // Limpiar sesión en caso de expiración del token
       localStorage.removeItem(STORAGE_KEYS.TOKEN);

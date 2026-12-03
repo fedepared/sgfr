@@ -56,7 +56,7 @@ export const CustomerFormModal: React.FC<CustomerFormModalProps> = ({
       open={open}
       onCancel={handleClose}
       footer={null}
-      destroyOnClose
+      destroyOnHidden
       width={650}
     >
       <Form<CreateCustomerDTO>

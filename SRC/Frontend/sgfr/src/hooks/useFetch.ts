@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useTransition } from 'react';
-import { STORAGE_KEYS } from '../constants/storage.constant';
+import axios from 'axios';
+import apiClient from '../services/api.service';
 
 export interface UseFetchReturn<T> {
   data: T | null;
@@ -23,38 +24,13 @@ export function useFetch<T>(url: string): UseFetchReturn<T> {
       });
 
       try {
-        const token = localStorage.getItem(STORAGE_KEYS.TOKEN);
-        const headers = new Headers();
-
-        if (token) {
-          headers.set('Authorization', `Bearer ${token}`);
-        }
-        headers.set('Content-Type', 'application/json');
-
-        const response = await fetch(url, {
-          headers,
-          signal,
-        });
-
-        if (response.status === 401) {
-          localStorage.removeItem(STORAGE_KEYS.TOKEN);
-          localStorage.removeItem(STORAGE_KEYS.USER);
-          if (window.location.pathname !== '/login') {
-            window.location.href = '/login';
-          }
-        }
-
-        const json = await response.json();
-
-        if (!response.ok) {
-          throw new Error(json?.message || json?.error || `Error HTTP: ${response.status}`);
-        }
+        const response = await apiClient.get<T>(url, { signal });
 
         startTransition(() => {
-          setData(json);
+          setData(response.data);
         });
       } catch (err: unknown) {
-        if (err instanceof DOMException && err.name === 'AbortError') {
+        if (axios.isCancel(err) || (err instanceof DOMException && err.name === 'AbortError')) {
           return;
         }
         const parsedError = err instanceof Error ? err : new Error('Error al consultar el servicio');

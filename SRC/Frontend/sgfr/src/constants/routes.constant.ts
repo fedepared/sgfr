@@ -6,5 +6,7 @@ export const ROUTES = {
   DRIVERS: '/drivers',
   DELIVERIES: '/deliveries',
   CUSTOMERS: '/customers',
+  ROADMAPS: '/roadmaps',
+  MY_ROADMAP: '/my-roadmap',
   NOT_FOUND: '*',
 } as const;

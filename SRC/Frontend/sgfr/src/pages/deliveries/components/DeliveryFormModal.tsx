@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Button, Form, Input, InputNumber, Modal, Select, Space } from 'antd';
 import { formatAddress } from '../../../utils';
 import {
@@ -9,6 +9,8 @@ import {
   type Delivery,
 } from '../../../interfaces';
 
+const CUSTOM_ADDRESS_VALUE = '__CUSTOM_ADDRESS__';
+
 export interface DeliveryFormModalProps {
   open: boolean;
   editingDelivery: Delivery | null;
@@ -17,6 +19,11 @@ export interface DeliveryFormModalProps {
   onCancel: () => void;
   onSubmit: (values: CreateDeliveryDTO) => Promise<void>;
 }
+
+const getFormattedCustomerAddresses = (customer?: Customer): string[] => {
+  if (!customer?.addresses?.length) return [];
+  return Array.from(new Set(customer.addresses.map((addr) => formatAddress(addr, true))));
+};
 
 export const DeliveryFormModal: React.FC<DeliveryFormModalProps> = ({
   open,
@@ -27,6 +34,40 @@ export const DeliveryFormModal: React.FC<DeliveryFormModalProps> = ({
   onSubmit,
 }) => {
   const [form] = Form.useForm<CreateDeliveryDTO>();
+  const [addressModeOverride, setAddressModeOverride] = useState<'select' | 'custom' | null>(null);
+
+  const selectedCustomerId = Form.useWatch('customer', form);
+
+  const selectedCustomer = useMemo<Customer | undefined>(() => {
+    if (editingDelivery) {
+      const editingCustomerId =
+        typeof editingDelivery.customer === 'string'
+          ? editingDelivery.customer
+          : editingDelivery.customer._id;
+
+      const fromList = customersList.find((c) => c._id === editingCustomerId);
+      if (fromList) return fromList;
+      return typeof editingDelivery.customer === 'string' ? undefined : editingDelivery.customer;
+    }
+
+    if (!selectedCustomerId) return undefined;
+    return customersList.find((c) => c._id === selectedCustomerId);
+  }, [editingDelivery, selectedCustomerId, customersList]);
+
+  const customerAddresses = useMemo(
+    () => getFormattedCustomerAddresses(selectedCustomer),
+    [selectedCustomer]
+  );
+
+  const useCustomAddress = useMemo(() => {
+    if (addressModeOverride === 'custom') return true;
+    if (addressModeOverride === 'select') return false;
+    if (customerAddresses.length === 0) return true;
+    if (editingDelivery) {
+      return !customerAddresses.includes(editingDelivery.address);
+    }
+    return false;
+  }, [addressModeOverride, customerAddresses, editingDelivery]);
 
   useEffect(() => {
     if (!open) return;
@@ -55,24 +96,51 @@ export const DeliveryFormModal: React.FC<DeliveryFormModalProps> = ({
   }, [open, editingDelivery, form]);
 
   const handleClose = () => {
+    setAddressModeOverride(null);
     form.resetFields();
     onCancel();
   };
 
   const handleCustomerChange = (customerId: string) => {
     const selected = customersList.find((c) => c._id === customerId);
-    if (selected && selected.addresses && selected.addresses.length > 0) {
-      form.setFieldValue('address', formatAddress(selected.addresses[0], true));
+    const addresses = getFormattedCustomerAddresses(selected);
+
+    setAddressModeOverride(null);
+
+    if (addresses.length === 1) {
+      form.setFieldValue('address', addresses[0]);
+    } else {
+      form.setFieldValue('address', undefined);
     }
   };
+
+  const handleAddressSelectChange = (value: string) => {
+    if (value === CUSTOM_ADDRESS_VALUE) {
+      setAddressModeOverride('custom');
+      form.setFieldValue('address', undefined);
+      return;
+    }
+    form.setFieldValue('address', value);
+  };
+
+  const handleSwitchToRegisteredAddresses = () => {
+    setAddressModeOverride('select');
+    form.setFieldValue(
+      'address',
+      customerAddresses.length === 1 ? customerAddresses[0] : undefined
+    );
+  };
+
+  const showAddressSelector = customerAddresses.length > 0 && !useCustomAddress;
 
   return (
     <Modal
       title={editingDelivery ? 'Modificar Entrega' : 'Registrar Nueva Entrega'}
       open={open}
       onCancel={handleClose}
+      afterClose={() => setAddressModeOverride(null)}
       footer={null}
-      destroyOnClose
+      destroyOnHidden
     >
       <Form<CreateDeliveryDTO>
         form={form}
@@ -103,10 +171,51 @@ export const DeliveryFormModal: React.FC<DeliveryFormModalProps> = ({
           label="Dirección de Destino"
           rules={[
             { required: true, message: 'La dirección es obligatoria' },
-            { min: 5, message: 'Mínimo 5 caracteres' },
+            ...(showAddressSelector ? [] : [{ min: 5, message: 'Mínimo 5 caracteres' }]),
           ]}
+          extra={
+            showAddressSelector && customerAddresses.length > 1 ? (
+              `Este cliente tiene ${customerAddresses.length} direcciones registradas.`
+            ) : useCustomAddress && customerAddresses.length > 0 ? (
+              <Button
+                type="link"
+                size="small"
+                onClick={handleSwitchToRegisteredAddresses}
+                style={{ padding: 0 }}
+              >
+                Elegir una dirección registrada del cliente ({customerAddresses.length})
+              </Button>
+            ) : undefined
+          }
         >
-          <Input placeholder="Ej: Av. San Martín 1234, Piso 2 A" />
+          {showAddressSelector ? (
+            <Select
+              placeholder={
+                customerAddresses.length > 1
+                  ? `Seleccioná una de las ${customerAddresses.length} direcciones del cliente...`
+                  : 'Seleccionar dirección...'
+              }
+              onChange={handleAddressSelectChange}
+              options={[
+                ...customerAddresses.map((addr) => ({
+                  label: addr,
+                  value: addr,
+                })),
+                {
+                  label: '+ Ingresar otra dirección manualmente...',
+                  value: CUSTOM_ADDRESS_VALUE,
+                },
+              ]}
+            />
+          ) : (
+            <Input
+              placeholder={
+                selectedCustomer
+                  ? 'Ej: Av. San Martín 1234, Piso 2 A'
+                  : 'Seleccioná un cliente o ingresá una dirección...'
+              }
+            />
+          )}
         </Form.Item>
 
         <Form.Item
@@ -135,7 +244,7 @@ export const DeliveryFormModal: React.FC<DeliveryFormModalProps> = ({
 
         <Form.Item
           name="status"
-          label="Estado Inicial"
+          label={editingDelivery ? 'Estado' : 'Estado Inicial'}
           rules={[{ required: true, message: 'Selecciona un estado' }]}
         >
           <Select

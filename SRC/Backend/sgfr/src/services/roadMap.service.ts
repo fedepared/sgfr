@@ -11,6 +11,27 @@ import {
   RoadMapFilterQuery,
 } from '../utils/DTOs/RoadMap';
 
+const parseLocalDateBoundary = (value: string, endOfDay: boolean): Date | null => {
+  const dateOnlyMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
+  if (dateOnlyMatch) {
+    const year = Number(dateOnlyMatch[1]);
+    const month = Number(dateOnlyMatch[2]) - 1;
+    const day = Number(dateOnlyMatch[3]);
+    return endOfDay
+      ? new Date(year, month, day, 23, 59, 59, 999)
+      : new Date(year, month, day, 0, 0, 0, 0);
+  }
+
+  const parsed = new Date(value);
+  if (isNaN(parsed.getTime())) return null;
+  if (endOfDay) {
+    parsed.setHours(23, 59, 59, 999);
+  } else {
+    parsed.setHours(0, 0, 0, 0);
+  }
+  return parsed;
+};
+
 export class RoadMapService {
   async getAll(query: RoadMapFilterQuery): Promise<PaginatedResponse<any>> {
     const { page, limit, skip } = getPaginationParams(query);
@@ -27,16 +48,14 @@ export class RoadMapService {
     if (query.startDate || query.endDate) {
       filter.date = {};
       if (query.startDate) {
-        const start = new Date(query.startDate);
-        if (!isNaN(start.getTime())) {
-          start.setHours(0, 0, 0, 0);
+        const start = parseLocalDateBoundary(query.startDate, false);
+        if (start) {
           filter.date.$gte = start;
         }
       }
       if (query.endDate) {
-        const end = new Date(query.endDate);
-        if (!isNaN(end.getTime())) {
-          end.setHours(23, 59, 59, 999);
+        const end = parseLocalDateBoundary(query.endDate, true);
+        if (end) {
           filter.date.$lte = end;
         }
       }
@@ -111,6 +130,7 @@ export class RoadMapService {
       driver: driver._id,
       date: { $gte: startOfDay, $lte: endOfDay },
     })
+      .sort({ createdAt: -1 })
       .populate('vehicle')
       .populate({
         path: 'driver',
@@ -319,10 +339,11 @@ export class RoadMapService {
   }
 
   private async validateDeliveryIds(deliveryIds: string[]) {
+    const uniqueIds = Array.from(new Set(deliveryIds));
     const validObjectIds: mongoose.Types.ObjectId[] = [];
 
-    for (let i = 0; i < deliveryIds.length; i++) {
-      const dId = deliveryIds[i];
+    for (let i = 0; i < uniqueIds.length; i++) {
+      const dId = uniqueIds[i];
       if (!mongoose.isValidObjectId(dId)) {
         throw new AppError(`Identificador de entrega inválido en posición #${i + 1}.`, 400);
       }

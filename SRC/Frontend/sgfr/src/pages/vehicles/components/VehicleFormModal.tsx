@@ -59,7 +59,7 @@ export const VehicleFormModal: React.FC<VehicleFormModalProps> = ({
       open={open}
       onCancel={handleClose}
       footer={null}
-      destroyOnClose
+      destroyOnHidden
     >
       <Form<CreateVehicleDTO>
         form={form}

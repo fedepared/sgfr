@@ -111,7 +111,7 @@ export const LoginPage: React.FC = () => {
         </Form>
 
         <div style={{ marginTop: 20, textAlign: 'center' }}>
-          <Space direction="vertical" size={10} style={{ width: '100%' }}>
+          <Space orientation="vertical" size={10} style={{ width: '100%' }}>
             <Button
               type="link"
               icon={<InfoCircleOutlined />}

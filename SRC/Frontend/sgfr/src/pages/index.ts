@@ -4,5 +4,7 @@ export * from './vehicles/VehiclesPage';
 export * from './drivers/DriversPage';
 export * from './deliveries/DeliveriesPage';
 export * from './customers/CustomersPage';
+export * from './roadmaps/RoadMapsPage';
+export * from './roadmaps/MyRoadMapPage';
 export * from './about/AboutPage';
 export * from './not-found/NotFoundPage';

@@ -37,6 +37,7 @@ export const DeliveriesPage: React.FC = () => {
   const [editingDelivery, setEditingDelivery] = useState<Delivery | null>(null);
   const [viewingDelivery, setViewingDelivery] = useState<Delivery | null>(null);
   const [submitting, setSubmitting] = useState<boolean>(false);
+  const [addingObservation, setAddingObservation] = useState<boolean>(false);
 
   const { message } = App.useApp();
 
@@ -53,6 +54,11 @@ export const DeliveriesPage: React.FC = () => {
     currentPage,
     pageSize,
     setCurrentPage,
+    searchTerm,
+    appliedSearch,
+    setSearchTerm,
+    handleSearch,
+    resetSearch,
     handleTableChange,
   } = usePaginatedFetch<Delivery>({
     endpoint: '/deliveries',
@@ -68,7 +74,7 @@ export const DeliveriesPage: React.FC = () => {
     setSelectedStatus(undefined);
     setSelectedTimeRange(undefined);
     setSelectedCustomer(undefined);
-    setCurrentPage(1);
+    resetSearch();
   };
 
   const handleOpenCreateModal = () => {
@@ -136,6 +142,20 @@ export const DeliveriesPage: React.FC = () => {
       void refetch();
     } catch (err: unknown) {
       message.error(getErrorMessage(err, 'No se pudo actualizar el estado de la entrega.'));
+    }
+  };
+
+  const handleAddObservation = async (deliveryId: string, detail: string) => {
+    setAddingObservation(true);
+    try {
+      const updated = await deliveryService.addAnnotation(deliveryId, { detail });
+      setViewingDelivery(updated);
+      message.success('Observación registrada exitosamente.');
+      void refetch();
+    } catch (err: unknown) {
+      message.error(getErrorMessage(err, 'No se pudo registrar la observación.'));
+    } finally {
+      setAddingObservation(false);
     }
   };
 
@@ -239,8 +259,15 @@ export const DeliveriesPage: React.FC = () => {
 
       <Card>
         <FilterBar
+          searchValue={searchTerm}
+          onSearchChange={setSearchTerm}
+          onSearch={handleSearch}
+          searchPlaceholder="Buscar por dirección u observación..."
+          searchWidth={270}
           onReset={handleResetFilters}
-          hasActiveFilters={Boolean(selectedStatus || selectedTimeRange || selectedCustomer)}
+          hasActiveFilters={Boolean(
+            appliedSearch || selectedStatus || selectedTimeRange || selectedCustomer
+          )}
         >
           <Select
             placeholder="Filtrar por Cliente"
@@ -308,6 +335,8 @@ export const DeliveriesPage: React.FC = () => {
       <DeliveryDetailModal
         delivery={viewingDelivery}
         onClose={() => setViewingDelivery(null)}
+        onAddObservation={handleAddObservation}
+        addingObservation={addingObservation}
       />
     </div>
   );

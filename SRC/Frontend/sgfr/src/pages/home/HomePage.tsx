@@ -11,6 +11,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth, useFetch } from '../../hooks';
 import { PageHeader } from '../../components/common';
 import { ROUTES } from '../../constants/routes.constant';
+import { ROLES } from '../../constants/roles.constant';
 import { env } from '../../configs/env.config';
 import type { PaginatedResponse, Vehicle } from '../../interfaces';
 
@@ -31,13 +32,23 @@ export const HomePage: React.FC = () => {
         title={`¡Bienvenido, ${user?.userName || 'Usuario'}!`}
         subtitle="Panel general del Sistema de Gestión de Flotas y Repartos (SGFR)"
         extra={
-          <Button
-            type="primary"
-            icon={<ArrowRightOutlined />}
-            onClick={() => navigate(ROUTES.VEHICLES)}
-          >
-            Ir a Vehículos
-          </Button>
+          user?.role === ROLES.DRIVER ? (
+            <Button
+              type="primary"
+              icon={<ArrowRightOutlined />}
+              onClick={() => navigate(ROUTES.MY_ROADMAP)}
+            >
+              Ver Mi Hoja de Ruta
+            </Button>
+          ) : (
+            <Button
+              type="primary"
+              icon={<ArrowRightOutlined />}
+              onClick={() => navigate(ROUTES.ROADMAPS)}
+            >
+              Ir a Hojas de Ruta
+            </Button>
+          )
         }
       />
 

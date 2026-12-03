@@ -66,7 +66,7 @@ export const DriverFormModal: React.FC<DriverFormModalProps> = ({
       onCancel={handleClose}
       afterClose={() => setCreateAccountSwitch(false)}
       footer={null}
-      destroyOnClose
+      destroyOnHidden
     >
       <Form<CreateDriverDTO>
         form={form}

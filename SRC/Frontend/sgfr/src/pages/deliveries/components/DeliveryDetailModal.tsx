@@ -1,5 +1,6 @@
-import React from 'react';
-import { Card, Descriptions, List, Space, Tag } from 'antd';
+import React, { useState } from 'react';
+import { Button, Card, Descriptions, Empty, Input, List, Space, Tag } from 'antd';
+import { MessageOutlined } from '@ant-design/icons';
 import { DetailModal } from '../../../components/common';
 import { formatCustomerName, formatDateTime } from '../../../utils';
 import type { Delivery } from '../../../interfaces';
@@ -8,14 +9,34 @@ import { DeliveryStatusTag } from './DeliveryStatusTag';
 export interface DeliveryDetailModalProps {
   delivery: Delivery | null;
   onClose: () => void;
+  onAddObservation?: (deliveryId: string, detail: string) => Promise<void>;
+  addingObservation?: boolean;
 }
 
-export const DeliveryDetailModal: React.FC<DeliveryDetailModalProps> = ({ delivery, onClose }) => {
+export const DeliveryDetailModal: React.FC<DeliveryDetailModalProps> = ({
+  delivery,
+  onClose,
+  onAddObservation,
+  addingObservation = false,
+}) => {
+  const [observationText, setObservationText] = useState<string>('');
+
+  const handleClose = () => {
+    setObservationText('');
+    onClose();
+  };
+
+  const handleSubmitObservation = async () => {
+    if (!delivery || !onAddObservation || !observationText.trim()) return;
+    await onAddObservation(delivery._id, observationText.trim());
+    setObservationText('');
+  };
+
   return (
     <DetailModal
       title="Detalle de la Entrega"
       open={Boolean(delivery)}
-      onClose={onClose}
+      onClose={handleClose}
       width={650}
     >
       {delivery && (
@@ -44,8 +65,8 @@ export const DeliveryDetailModal: React.FC<DeliveryDetailModalProps> = ({ delive
             )}
           </Descriptions>
 
-          {delivery.annotations && delivery.annotations.length > 0 && (
-            <Card size="small" title="Historial de Anotaciones / Observaciones">
+          <Card size="small" title="Historial de Anotaciones / Observaciones">
+            {delivery.annotations && delivery.annotations.length > 0 ? (
               <List
                 size="small"
                 dataSource={delivery.annotations}
@@ -65,8 +86,38 @@ export const DeliveryDetailModal: React.FC<DeliveryDetailModalProps> = ({ delive
                   </List.Item>
                 )}
               />
-            </Card>
-          )}
+            ) : (
+              <Empty
+                image={Empty.PRESENTED_IMAGE_SIMPLE}
+                description="Sin observaciones registradas"
+              />
+            )}
+
+            {onAddObservation && (
+              <div style={{ marginTop: 12 }}>
+                <Input.TextArea
+                  rows={2}
+                  maxLength={200}
+                  showCount
+                  value={observationText}
+                  onChange={(e) => setObservationText(e.target.value)}
+                  placeholder="Agregar una nueva observación o incidencia..."
+                />
+                <div style={{ marginTop: 8, textAlign: 'right' }}>
+                  <Button
+                    type="primary"
+                    size="small"
+                    icon={<MessageOutlined />}
+                    disabled={!observationText.trim()}
+                    loading={addingObservation}
+                    onClick={() => void handleSubmitObservation()}
+                  >
+                    Agregar Observación
+                  </Button>
+                </div>
+              </div>
+            )}
+          </Card>
         </Space>
       )}
     </DetailModal>

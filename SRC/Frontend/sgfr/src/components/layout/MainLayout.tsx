@@ -8,6 +8,8 @@ import {
   TeamOutlined,
   SendOutlined,
   UsergroupAddOutlined,
+  ScheduleOutlined,
+  CompassOutlined,
   UserOutlined,
   LogoutOutlined,
   InfoCircleOutlined,
@@ -31,6 +33,7 @@ export const MainLayout: React.FC = () => {
   } = theme.useToken();
 
   const isCoordinator = user?.role === ROLES.COORDINATOR;
+  const isDriver = user?.role === ROLES.DRIVER;
 
   const menuItems: MenuProps['items'] = [
     {
@@ -38,19 +41,24 @@ export const MainLayout: React.FC = () => {
       icon: <DashboardOutlined />,
       label: 'Panel Principal',
     },
-    {
-      key: ROUTES.VEHICLES,
-      icon: <CarOutlined />,
-      label: 'Vehículos',
-    },
-    {
-      key: ROUTES.DRIVERS,
-      icon: <TeamOutlined />,
-      label: 'Choferes',
-    },
+    // Vista exclusiva de Chofer
+    ...(isDriver
+      ? [
+          {
+            key: ROUTES.MY_ROADMAP,
+            icon: <CompassOutlined />,
+            label: 'Mi Hoja de Ruta',
+          },
+        ]
+      : []),
     // Vistas exclusivas de Coordinador
     ...(isCoordinator
       ? [
+          {
+            key: ROUTES.ROADMAPS,
+            icon: <ScheduleOutlined />,
+            label: 'Hojas de Ruta',
+          },
           {
             key: ROUTES.DELIVERIES,
             icon: <SendOutlined />,
@@ -63,6 +71,16 @@ export const MainLayout: React.FC = () => {
           },
         ]
       : []),
+    {
+      key: ROUTES.VEHICLES,
+      icon: <CarOutlined />,
+      label: 'Vehículos',
+    },
+    {
+      key: ROUTES.DRIVERS,
+      icon: <TeamOutlined />,
+      label: 'Choferes',
+    },
     {
       key: ROUTES.ABOUT,
       icon: <InfoCircleOutlined />,
