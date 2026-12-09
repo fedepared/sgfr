@@ -1,6 +1,7 @@
 export * from './home/HomePage';
 export * from './login/LoginPage';
 export * from './vehicles/VehiclesPage';
+export * from './maintenances/MaintenancesPage';
 export * from './drivers/DriversPage';
 export * from './deliveries/DeliveriesPage';
 export * from './customers/CustomersPage';

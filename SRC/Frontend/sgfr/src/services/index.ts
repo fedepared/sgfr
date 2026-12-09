@@ -5,3 +5,4 @@ export * from './driver.service';
 export * from './customer.service';
 export * from './delivery.service';
 export * from './roadMap.service';
+export * from './vehicleMaintenance.service';

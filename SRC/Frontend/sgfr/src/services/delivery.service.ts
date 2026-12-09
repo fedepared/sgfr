@@ -15,6 +15,7 @@ export interface DeliveryQueryParams {
   status?: string;
   customer?: string;
   timeRange?: string;
+  roadMap?: string;
 }
 
 export const deliveryService = {

@@ -51,6 +51,11 @@ router.use(authenticate);
  *           type: string
  *           enum: [8:00 a 13:00, 13:00 a 18:00, 18:00 a 23:00]
  *         description: Filtrar por franja horaria
+ *       - in: query
+ *         name: roadMap
+ *         schema:
+ *           type: string
+ *         description: ID de MongoDB de la hoja de ruta o "unassigned" para entregas sin hoja de ruta
  *     responses:
  *       200:
  *         description: Listado paginado de entregas.

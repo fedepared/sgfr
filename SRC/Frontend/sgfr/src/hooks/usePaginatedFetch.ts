@@ -12,9 +12,13 @@ export interface UsePaginatedFetchOptions {
   errorMessage?: string;
 }
 
-export interface UsePaginatedFetchReturn<T> {
+export interface UsePaginatedFetchReturn<
+  T,
+  R extends PaginatedResponse<T> = PaginatedResponse<T>,
+> {
   items: T[];
   pagination?: PaginationInfo;
+  response: R | null;
   loading: boolean;
   error: Error | null;
   refetch: () => Promise<void>;
@@ -29,12 +33,15 @@ export interface UsePaginatedFetchReturn<T> {
   handleTableChange: (newPagination: TablePaginationConfig) => void;
 }
 
-export function usePaginatedFetch<T>({
+export function usePaginatedFetch<
+  T,
+  R extends PaginatedResponse<T> = PaginatedResponse<T>,
+>({
   endpoint,
   filters,
   defaultPageSize = 10,
   errorMessage = 'Error al conectar con el servidor.',
-}: UsePaginatedFetchOptions): UsePaginatedFetchReturn<T> {
+}: UsePaginatedFetchOptions): UsePaginatedFetchReturn<T, R> {
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [appliedSearch, setAppliedSearch] = useState<string>('');
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -70,7 +77,7 @@ export function usePaginatedFetch<T>({
     return `${env.API_BASE_URL}${normalizedEndpoint}?${params.toString()}`;
   }, [endpoint, currentPage, pageSize, appliedSearch, serializedFilters]);
 
-  const { data, loading, error, refetch } = useFetch<PaginatedResponse<T>>(requestUrl);
+  const { data, loading, error, refetch } = useFetch<R>(requestUrl);
 
   useEffect(() => {
     if (error) {
@@ -101,6 +108,7 @@ export function usePaginatedFetch<T>({
   return {
     items: data?.data || [],
     pagination: data?.pagination,
+    response: data,
     loading,
     error,
     refetch,

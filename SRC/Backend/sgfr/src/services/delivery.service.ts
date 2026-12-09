@@ -1,6 +1,9 @@
 import mongoose from 'mongoose';
 import { DeliveryModel, Delivery } from '../data/delivery';
 import { CustomerModel } from '../data/customer';
+import { RoadMapModel } from '../data/roadMap';
+import { VehicleModel } from '../data/vehicle';
+import { DriverModel } from '../data/driver';
 import { AppError } from '../utils/AppError';
 import { getPaginationParams, PaginatedResponse } from '../utils/pagination';
 import {
@@ -24,6 +27,22 @@ const isTimeRange = (range: string): range is TimeRangeEnum => {
 };
 
 export class DeliveryService {
+  private async attachRoadMapToDelivery(deliveryDoc: any) {
+    if (!deliveryDoc) return deliveryDoc;
+    const roadMap = await RoadMapModel.findOne({ deliveries: deliveryDoc._id })
+      .sort({ date: -1, createdAt: -1 })
+      .select('date vehicle driver')
+      .populate('vehicle')
+      .populate('driver')
+      .lean();
+
+    const plain = typeof deliveryDoc.toObject === 'function' ? deliveryDoc.toObject() : deliveryDoc;
+    return {
+      ...plain,
+      roadMap: roadMap || null,
+    };
+  }
+
   async getAll(query: DeliveryFilterQuery): Promise<PaginatedResponse<any>> {
     const { page, limit, skip } = getPaginationParams(query);
     const filter: Record<string, any> = {};
@@ -43,20 +62,134 @@ export class DeliveryService {
     }
 
     if (query.customer && mongoose.isValidObjectId(query.customer)) {
-      filter.customer = query.customer;
+      filter.customer = new mongoose.Types.ObjectId(query.customer);
     }
 
     if (query.timeRange && isTimeRange(query.timeRange)) {
       filter.timeRange = query.timeRange;
     }
 
+    if (query.roadMap && query.roadMap.trim()) {
+      const rmParam = query.roadMap.trim();
+      if (rmParam === 'unassigned') {
+        const assignedDeliveryIds = await RoadMapModel.distinct('deliveries');
+        filter._id = { $nin: assignedDeliveryIds };
+      } else if (mongoose.isValidObjectId(rmParam)) {
+        const rmDoc = await RoadMapModel.findById(rmParam).select('deliveries').lean();
+        filter._id = { $in: rmDoc?.deliveries || [] };
+      }
+    }
+
+    const roadMapsCollection = RoadMapModel.collection.name;
+    const customersCollection = CustomerModel.collection.name;
+    const vehiclesCollection = VehicleModel.collection.name;
+    const driversCollection = DriverModel.collection.name;
+
     const [totalItems, deliveries] = await Promise.all([
       DeliveryModel.countDocuments(filter),
-      DeliveryModel.find(filter)
-        .populate('customer')
-        .sort({ createdAt: -1 })
-        .skip(skip)
-        .limit(limit),
+      DeliveryModel.aggregate([
+        { $match: filter },
+        {
+          $lookup: {
+            from: roadMapsCollection,
+            let: { deliveryId: '$_id' },
+            pipeline: [
+              {
+                $match: {
+                  $expr: { $in: ['$$deliveryId', { $ifNull: ['$deliveries', []] }] },
+                },
+              },
+              { $sort: { date: -1, createdAt: -1 } },
+              { $limit: 1 },
+              { $project: { _id: 1, date: 1, vehicle: 1, driver: 1 } },
+            ],
+            as: 'matchedRoadMaps',
+          },
+        },
+        {
+          $addFields: {
+            roadMapRaw: { $arrayElemAt: ['$matchedRoadMaps', 0] },
+            hasRoadMap: {
+              $cond: [{ $gt: [{ $size: '$matchedRoadMaps' }, 0] }, 1, 0],
+            },
+          },
+        },
+        // Ordenamos agrupando primero las entregas con hoja de ruta (por fecha e ID de hoja de ruta)
+        // y luego las entregas sin hoja de ruta asignada
+        {
+          $sort: {
+            hasRoadMap: -1,
+            'roadMapRaw.date': -1,
+            'roadMapRaw._id': -1,
+            createdAt: -1,
+          },
+        },
+        { $skip: skip },
+        { $limit: limit },
+        {
+          $lookup: {
+            from: customersCollection,
+            localField: 'customer',
+            foreignField: '_id',
+            as: 'customerDoc',
+          },
+        },
+        {
+          $lookup: {
+            from: vehiclesCollection,
+            localField: 'roadMapRaw.vehicle',
+            foreignField: '_id',
+            as: 'roadMapVehicleDoc',
+          },
+        },
+        {
+          $lookup: {
+            from: driversCollection,
+            localField: 'roadMapRaw.driver',
+            foreignField: '_id',
+            as: 'roadMapDriverDoc',
+          },
+        },
+        {
+          $addFields: {
+            customer: {
+              $ifNull: [{ $arrayElemAt: ['$customerDoc', 0] }, '$customer'],
+            },
+            roadMap: {
+              $cond: [
+                { $eq: ['$hasRoadMap', 1] },
+                {
+                  _id: '$roadMapRaw._id',
+                  date: '$roadMapRaw.date',
+                  vehicle: {
+                    $ifNull: [
+                      { $arrayElemAt: ['$roadMapVehicleDoc', 0] },
+                      '$roadMapRaw.vehicle',
+                    ],
+                  },
+                  driver: {
+                    $ifNull: [
+                      { $arrayElemAt: ['$roadMapDriverDoc', 0] },
+                      '$roadMapRaw.driver',
+                    ],
+                  },
+                },
+                null,
+              ],
+            },
+          },
+        },
+        {
+          $project: {
+            matchedRoadMaps: 0,
+            roadMapRaw: 0,
+            hasRoadMap: 0,
+            customerDoc: 0,
+            roadMapVehicleDoc: 0,
+            roadMapDriverDoc: 0,
+          },
+        },
+      ]),
     ]);
 
     const totalPages = Math.ceil(totalItems / limit);
@@ -82,7 +215,7 @@ export class DeliveryService {
       throw new AppError('Entrega no encontrada.', 404);
     }
 
-    return delivery;
+    return await this.attachRoadMapToDelivery(delivery);
   }
 
   async create(data: CreateDeliveryDTO) {
@@ -220,7 +353,8 @@ export class DeliveryService {
     }
 
     await delivery.save();
-    return await DeliveryModel.findById(id).populate('customer');
+    const populated = await DeliveryModel.findById(id).populate('customer');
+    return await this.attachRoadMapToDelivery(populated);
   }
 
   async addAnnotation(id: string, data: AddDeliveryAnnotationDTO) {
@@ -245,7 +379,8 @@ export class DeliveryService {
     } as any);
 
     await delivery.save();
-    return await DeliveryModel.findById(id).populate('customer');
+    const populated = await DeliveryModel.findById(id).populate('customer');
+    return await this.attachRoadMapToDelivery(populated);
   }
 
   async delete(id: string) {
@@ -257,6 +392,11 @@ export class DeliveryService {
     if (!delivery) {
       throw new AppError('Entrega no encontrada.', 404);
     }
+
+    await RoadMapModel.updateMany(
+      { deliveries: delivery._id },
+      { $pull: { deliveries: delivery._id } }
+    );
 
     return {
       message: 'Entrega eliminada con éxito.',

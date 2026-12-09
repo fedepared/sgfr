@@ -1,4 +1,6 @@
 import type { Customer } from './customer.interface';
+import type { Driver } from './driver.interface';
+import type { Vehicle } from './vehicle.interface';
 
 export const DELIVERY_STATUSES = [
   'Creado',
@@ -19,6 +21,13 @@ export interface DeliveryAnnotation {
   createdAt?: string;
 }
 
+export interface DeliveryRoadMapSummary {
+  _id: string;
+  date: string;
+  vehicle?: Vehicle | string;
+  driver?: Driver | string;
+}
+
 export interface Delivery {
   _id: string;
   customer: Customer | string;
@@ -27,6 +36,7 @@ export interface Delivery {
   status: DeliveryStatus;
   distance: number;
   annotations?: DeliveryAnnotation[];
+  roadMap?: DeliveryRoadMapSummary | null;
   createdAt?: string;
   updatedAt?: string;
 }

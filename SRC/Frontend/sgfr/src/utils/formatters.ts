@@ -76,3 +76,12 @@ export const formatVehicleLabel = (vehicle: Vehicle | string | undefined): strin
   if (typeof vehicle === 'string') return vehicle;
   return `${vehicle.licensePlate} (${vehicle.vehicleType})`;
 };
+
+export const formatCurrency = (amount?: number): string => {
+  if (amount === undefined || amount === null || isNaN(amount)) return '$ 0';
+  return new Intl.NumberFormat('es-AR', {
+    style: 'currency',
+    currency: 'ARS',
+    maximumFractionDigits: 2,
+  }).format(amount);
+};

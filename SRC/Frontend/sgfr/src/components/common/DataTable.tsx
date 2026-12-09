@@ -1,4 +1,5 @@
-import { Table } from 'antd';
+import { Pagination, Table } from 'antd';
+import type { TableProps } from 'antd';
 import type { ColumnsType, TablePaginationConfig } from 'antd/es/table';
 import type { PaginationInfo } from '../../interfaces';
 
@@ -6,12 +7,14 @@ export interface DataTableProps<T extends object> {
   columns: ColumnsType<T>;
   dataSource: T[];
   loading?: boolean;
-  rowKey?: string;
+  rowKey?: string | ((record: T) => string);
   paginationInfo?: PaginationInfo;
   currentPage: number;
   pageSize: number;
   entityLabel: string;
   onChange: (pagination: TablePaginationConfig) => void;
+  onRow?: TableProps<T>['onRow'];
+  onTableChange?: TableProps<T>['onChange'];
 }
 
 export function DataTable<T extends object>({
@@ -24,22 +27,40 @@ export function DataTable<T extends object>({
   pageSize,
   entityLabel,
   onChange,
+  onRow,
+  onTableChange,
 }: DataTableProps<T>) {
+  const effectiveCurrent = paginationInfo?.currentPage || currentPage;
+  const effectivePageSize = paginationInfo?.limit || pageSize;
+  const totalItems = paginationInfo?.totalItems || 0;
+
   return (
-    <Table<T>
-      rowKey={rowKey}
-      columns={columns}
-      dataSource={dataSource}
-      loading={loading}
-      pagination={{
-        current: paginationInfo?.currentPage || currentPage,
-        pageSize: paginationInfo?.limit || pageSize,
-        total: paginationInfo?.totalItems || 0,
-        showSizeChanger: true,
-        pageSizeOptions: ['5', '10', '20', '50'],
-        showTotal: (total) => `Total: ${total} ${entityLabel}`,
-      }}
-      onChange={onChange}
-    />
+    <div>
+      <Table<T>
+        rowKey={rowKey}
+        columns={columns}
+        dataSource={dataSource}
+        loading={loading}
+        pagination={false}
+        onRow={onRow}
+        onChange={onTableChange}
+      />
+      {totalItems > 0 && (
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 16 }}>
+          <Pagination
+            current={effectiveCurrent}
+            pageSize={effectivePageSize}
+            total={totalItems}
+            showSizeChanger
+            pageSizeOptions={[5, 10, 20, 50]}
+            showTotal={(total) => `Total: ${total} ${entityLabel}`}
+            onChange={(page, size) => {
+              const nextPage = size !== effectivePageSize ? 1 : page;
+              onChange({ current: nextPage, pageSize: size });
+            }}
+          />
+        </div>
+      )}
+    </div>
   );
 }

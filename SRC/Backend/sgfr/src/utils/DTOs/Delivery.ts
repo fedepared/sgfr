@@ -23,6 +23,7 @@ export interface DeliveryFilterQuery extends PaginationQuery {
   status?: string;
   customer?: string;
   timeRange?: string;
+  roadMap?: string;
 }
 
 export interface CreateDeliveryDTO {

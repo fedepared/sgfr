@@ -5,6 +5,7 @@ import customerRoutes from './customer.routes';
 import driverRoutes from './driver.routes';
 import deliveryRoutes from './delivery.routes';
 import roadMapRoutes from './roadMap.routes';
+import vehicleMaintenanceRoutes from './vehicleMaintenance.routes';
 
 const router = Router();
 
@@ -14,5 +15,6 @@ router.use('/customers', customerRoutes);
 router.use('/drivers', driverRoutes);
 router.use('/deliveries', deliveryRoutes);
 router.use('/roadmaps', roadMapRoutes);
+router.use('/maintenances', vehicleMaintenanceRoutes);
 
 export default router;

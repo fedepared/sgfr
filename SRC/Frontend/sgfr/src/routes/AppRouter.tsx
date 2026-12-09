@@ -6,6 +6,7 @@ import {
   HomePage,
   LoginPage,
   VehiclesPage,
+  MaintenancesPage,
   DriversPage,
   DeliveriesPage,
   CustomersPage,
@@ -80,6 +81,7 @@ export const AppRouter: React.FC = () => {
             <Route path={ROUTES.ROADMAPS} element={<RoadMapsPage />} />
             <Route path={ROUTES.DELIVERIES} element={<DeliveriesPage />} />
             <Route path={ROUTES.CUSTOMERS} element={<CustomersPage />} />
+            <Route path={ROUTES.MAINTENANCES} element={<MaintenancesPage />} />
           </Route>
         </Route>
 

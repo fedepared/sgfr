@@ -5,6 +5,7 @@ import {
   MenuUnfoldOutlined,
   DashboardOutlined,
   CarOutlined,
+  ToolOutlined,
   TeamOutlined,
   SendOutlined,
   UsergroupAddOutlined,
@@ -76,6 +77,15 @@ export const MainLayout: React.FC = () => {
       icon: <CarOutlined />,
       label: 'Vehículos',
     },
+    ...(isCoordinator
+      ? [
+          {
+            key: ROUTES.MAINTENANCES,
+            icon: <ToolOutlined />,
+            label: 'Mantenimientos',
+          },
+        ]
+      : []),
     {
       key: ROUTES.DRIVERS,
       icon: <TeamOutlined />,

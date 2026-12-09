@@ -4,3 +4,4 @@ export * from './customer.controller';
 export * from './driver.controller';
 export * from './delivery.controller';
 export * from './roadMap.controller';
+export * from './vehicleMaintenance.controller';

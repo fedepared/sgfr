@@ -2,7 +2,13 @@ import React, { useState } from 'react';
 import { Button, Card, Descriptions, Empty, Input, List, Space, Tag } from 'antd';
 import { MessageOutlined } from '@ant-design/icons';
 import { DetailModal } from '../../../components/common';
-import { formatCustomerName, formatDateTime } from '../../../utils';
+import {
+  formatCustomerName,
+  formatDate,
+  formatDateTime,
+  formatDriverName,
+  formatVehicleLabel,
+} from '../../../utils';
 import type { Delivery } from '../../../interfaces';
 import { DeliveryStatusTag } from './DeliveryStatusTag';
 
@@ -52,6 +58,21 @@ export const DeliveryDetailModal: React.FC<DeliveryDetailModalProps> = ({
             <Descriptions.Item label="Distancia">{delivery.distance} km</Descriptions.Item>
             <Descriptions.Item label="Estado Actual">
               <DeliveryStatusTag status={delivery.status} />
+            </Descriptions.Item>
+            <Descriptions.Item label="Hoja de Ruta">
+              {delivery.roadMap ? (
+                <Space wrap size="small">
+                  <strong>{formatDate(delivery.roadMap.date)}</strong>
+                  {delivery.roadMap.vehicle && (
+                    <Tag color="geekblue">{formatVehicleLabel(delivery.roadMap.vehicle)}</Tag>
+                  )}
+                  {delivery.roadMap.driver && (
+                    <Tag color="cyan">{formatDriverName(delivery.roadMap.driver)}</Tag>
+                  )}
+                </Space>
+              ) : (
+                <Tag color="default">Sin hoja de ruta asignada</Tag>
+              )}
             </Descriptions.Item>
             {delivery.createdAt && (
               <Descriptions.Item label="Fecha de Creación">

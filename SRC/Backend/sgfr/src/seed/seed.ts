@@ -243,21 +243,60 @@ const seedDatabase = async () => {
       vehiclesMap[v.licensePlate] = vehicleDoc;
     }
 
-    // Mantenimiento de prueba para el vehículo en mantenimiento
+    // Mantenimientos y gastos de prueba asociados a los vehículos
     const utilitarioDoc = vehiclesMap['AC321HJ'];
     if (utilitarioDoc) {
-      const existingMaint = await VehicleMaintenanceModel.findOne({ vehicle: utilitarioDoc._id });
+      const existingMaint = await VehicleMaintenanceModel.findOne({
+        vehicle: utilitarioDoc._id,
+        vehicleMaintenanceType: 'Reparaciones',
+      });
       if (!existingMaint) {
         await VehicleMaintenanceModel.create({
           vehicle: utilitarioDoc._id,
-          vehicleMaintenanceType: 'Aceite y filtro',
-          price: 45000,
+          vehicleMaintenanceType: 'Reparaciones',
+          price: 125000,
           date: new Date(),
-          description: 'Cambio preventivo de aceite sintético y filtros de aire y habitáculo',
+          description: 'Reemplazo de embrague y revisión general de tren delantero',
         });
-        console.log(`  + Mantenimiento creado para vehículo ${utilitarioDoc.licensePlate}`);
+        console.log(`  + Reparación creada para vehículo ${utilitarioDoc.licensePlate}`);
       } else {
-        console.log(`  = Mantenimiento existente para vehículo ${utilitarioDoc.licensePlate}`);
+        console.log(`  = Reparación existente para vehículo ${utilitarioDoc.licensePlate}`);
+      }
+    }
+
+    const furgonEnRutaDoc = vehiclesMap['AE456DE'];
+    if (furgonEnRutaDoc) {
+      const existingFuel = await VehicleMaintenanceModel.findOne({
+        vehicle: furgonEnRutaDoc._id,
+        vehicleMaintenanceType: 'Combustible',
+      });
+      if (!existingFuel) {
+        await VehicleMaintenanceModel.create({
+          vehicle: furgonEnRutaDoc._id,
+          vehicleMaintenanceType: 'Combustible',
+          price: 62000,
+          date: new Date(),
+          description: 'Carga completa de diésel para recorrido urbano del día',
+        });
+        console.log(`  + Gasto de combustible creado para vehículo ${furgonEnRutaDoc.licensePlate}`);
+      }
+    }
+
+    const camionDoc = vehiclesMap['AF123BC'];
+    if (camionDoc) {
+      const existingService = await VehicleMaintenanceModel.findOne({
+        vehicle: camionDoc._id,
+        vehicleMaintenanceType: 'Service',
+      });
+      if (!existingService) {
+        await VehicleMaintenanceModel.create({
+          vehicle: camionDoc._id,
+          vehicleMaintenanceType: 'Service',
+          price: 95000,
+          date: new Date(),
+          description: 'Service programado 50.000 km: cambio de aceite, filtros y fluidos',
+        });
+        console.log(`  + Service creado para vehículo ${camionDoc.licensePlate}`);
       }
     }
 
