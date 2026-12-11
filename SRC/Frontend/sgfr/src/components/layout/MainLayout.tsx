@@ -7,6 +7,7 @@ import {
   CarOutlined,
   ToolOutlined,
   TeamOutlined,
+  UserAddOutlined,
   SendOutlined,
   UsergroupAddOutlined,
   ScheduleOutlined,
@@ -84,13 +85,18 @@ export const MainLayout: React.FC = () => {
             icon: <ToolOutlined />,
             label: 'Mantenimientos',
           },
+          {
+            key: ROUTES.DRIVERS,
+            icon: <TeamOutlined />,
+            label: 'Choferes',
+          },
+          {
+            key: ROUTES.REGISTER_DRIVER,
+            icon: <UserAddOutlined />,
+            label: 'Alta Usuario Chofer',
+          },
         ]
       : []),
-    {
-      key: ROUTES.DRIVERS,
-      icon: <TeamOutlined />,
-      label: 'Choferes',
-    },
     {
       key: ROUTES.ABOUT,
       icon: <InfoCircleOutlined />,

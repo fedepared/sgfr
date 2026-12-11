@@ -1,5 +1,11 @@
 import apiClient from './api.service';
-import type { ApiResponse, AuthResponse, LoginCredentials, User } from '../interfaces';
+import type {
+  ApiResponse,
+  AuthResponse,
+  LoginCredentials,
+  RegisterDriverUserPayload,
+  User,
+} from '../interfaces';
 
 export const authService = {
   async login(credentials: LoginCredentials): Promise<AuthResponse> {
@@ -10,12 +16,15 @@ export const authService = {
     throw new Error('Respuesta de autenticación inválida');
   },
 
-  async register(userData: LoginCredentials & { roleName?: string }): Promise<AuthResponse> {
-    const response = await apiClient.post<ApiResponse<AuthResponse>>('/auth/register', userData);
+  async registerDriverUser(payload: RegisterDriverUserPayload): Promise<AuthResponse> {
+    const response = await apiClient.post<ApiResponse<AuthResponse>>('/auth/register', {
+      ...payload,
+      roleName: 'chofer',
+    });
     if (response.data.data) {
       return response.data.data;
     }
-    throw new Error('Error al registrar usuario');
+    throw new Error('Error al dar de alta el usuario chofer');
   },
 
   async getProfile(): Promise<User> {

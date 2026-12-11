@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
-import type { User, LoginCredentials } from '../interfaces';
+import type { LoginCredentials, User } from '../interfaces';
 import { authService } from '../services';
 import { STORAGE_KEYS } from '../constants/storage.constant';
 import { AuthContext } from './auth.context';

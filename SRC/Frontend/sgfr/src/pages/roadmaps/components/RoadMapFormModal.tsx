@@ -40,6 +40,19 @@ export const RoadMapFormModal: React.FC<RoadMapFormModalProps> = ({
 }) => {
   const [form] = Form.useForm<CreateRoadMapDTO>();
 
+  const mergedVehicles = useMemo(() => {
+    const map = new Map<string, Vehicle>();
+    vehiclesList.forEach((v) => map.set(v._id, v));
+
+    if (editingRoadMap?.vehicle && typeof editingRoadMap.vehicle !== 'string') {
+      if (!map.has(editingRoadMap.vehicle._id)) {
+        map.set(editingRoadMap.vehicle._id, editingRoadMap.vehicle);
+      }
+    }
+
+    return Array.from(map.values());
+  }, [vehiclesList, editingRoadMap]);
+
   const mergedDeliveries = useMemo(() => {
     const map = new Map<string, Delivery>();
     deliveriesList.forEach((d) => map.set(d._id, d));
@@ -104,16 +117,34 @@ export const RoadMapFormModal: React.FC<RoadMapFormModalProps> = ({
         <Form.Item
           name="vehicle"
           label="Vehículo Asignado"
-          rules={[{ required: true, message: 'Selecciona un vehículo' }]}
+          extra="Los vehículos en mantenimiento no pueden ser asignados a una hoja de ruta."
+          rules={[
+            { required: true, message: 'Selecciona un vehículo' },
+            {
+              validator: async (_, value: string | undefined) => {
+                if (!value) return;
+                const selected = mergedVehicles.find((v) => v._id === value);
+                if (selected?.status === 'En mantenimiento') {
+                  throw new Error(
+                    `El vehículo ${selected.licensePlate} está en mantenimiento y no puede asignarse.`
+                  );
+                }
+              },
+            },
+          ]}
         >
           <Select
             showSearch
             placeholder="Buscar vehículo por patente o tipo..."
             optionFilterProp="label"
-            options={vehiclesList.map((v) => ({
-              label: `${v.licensePlate} — ${v.vehicleType} (${v.capacity.toLocaleString()} kg) · ${v.status}`,
-              value: v._id,
-            }))}
+            options={mergedVehicles.map((v) => {
+              const inMaintenance = v.status === 'En mantenimiento';
+              return {
+                label: `${v.licensePlate} — ${v.vehicleType} (${v.capacity.toLocaleString()} kg) · ${v.status}${inMaintenance ? ' (No seleccionable)' : ''}`,
+                value: v._id,
+                disabled: inMaintenance,
+              };
+            })}
           />
         </Form.Item>
 

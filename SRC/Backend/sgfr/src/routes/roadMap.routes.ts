@@ -148,7 +148,7 @@ router.get('/:id', (req, res, next) => roadMapController.getById(req, res, next)
  *       201:
  *         description: Hoja de ruta creada exitosamente.
  *       400:
- *         description: Datos requeridos faltantes o IDs inválidos.
+ *         description: Datos requeridos faltantes, IDs inválidos o vehículo en mantenimiento.
  *       401:
  *         description: No autenticado.
  *       403:
@@ -196,7 +196,7 @@ router.post('/', authorize('coordinador'), (req, res, next) => roadMapController
  *       200:
  *         description: Hoja de ruta actualizada exitosamente.
  *       400:
- *         description: Datos o ID inválidos.
+ *         description: Datos o ID inválidos, o vehículo en mantenimiento.
  *       401:
  *         description: No autenticado.
  *       403:

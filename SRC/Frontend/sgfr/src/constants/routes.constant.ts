@@ -1,6 +1,7 @@
 export const ROUTES = {
   HOME: '/',
   LOGIN: '/login',
+  REGISTER_DRIVER: '/drivers/register-user',
   ABOUT: '/about',
   VEHICLES: '/vehicles',
   MAINTENANCES: '/maintenances',

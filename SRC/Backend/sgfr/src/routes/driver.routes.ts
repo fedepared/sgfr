@@ -4,14 +4,14 @@ import { authenticate, authorize } from '../middlewares/auth';
 
 const router = Router();
 
-// Todas las rutas de choferes requieren estar autenticado
-router.use(authenticate);
+// Todas las rutas de gestión de choferes requieren rol coordinador
+router.use(authenticate, authorize('coordinador'));
 
 /**
  * @openapi
  * /api/drivers/license-types:
  *   get:
- *     summary: Obtener el catálogo de tipos de licencia
+ *     summary: Obtener el catálogo de tipos de licencia (solo coordinador)
  *     tags:
  *       - Choferes
  *     security:
@@ -21,6 +21,8 @@ router.use(authenticate);
  *         description: Lista de tipos de licencia disponibles.
  *       401:
  *         description: No autenticado.
+ *       403:
+ *         description: Requiere rol coordinador.
  */
 router.get('/license-types', (req, res, next) => driverController.getLicenseTypes(req, res, next));
 

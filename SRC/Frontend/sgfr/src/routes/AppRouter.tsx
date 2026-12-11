@@ -5,6 +5,7 @@ import { ProtectedRoute } from '../components/common';
 import {
   HomePage,
   LoginPage,
+  RegisterPage,
   VehiclesPage,
   MaintenancesPage,
   DriversPage,
@@ -71,7 +72,6 @@ export const AppRouter: React.FC = () => {
           <Route element={<MainLayout />}>
             <Route path={ROUTES.HOME} element={<HomePage />} />
             <Route path={ROUTES.VEHICLES} element={<VehiclesPage />} />
-            <Route path={ROUTES.DRIVERS} element={<DriversPage />} />
           </Route>
         </Route>
 
@@ -82,6 +82,8 @@ export const AppRouter: React.FC = () => {
             <Route path={ROUTES.DELIVERIES} element={<DeliveriesPage />} />
             <Route path={ROUTES.CUSTOMERS} element={<CustomersPage />} />
             <Route path={ROUTES.MAINTENANCES} element={<MaintenancesPage />} />
+            <Route path={ROUTES.DRIVERS} element={<DriversPage />} />
+            <Route path={ROUTES.REGISTER_DRIVER} element={<RegisterPage />} />
           </Route>
         </Route>
 

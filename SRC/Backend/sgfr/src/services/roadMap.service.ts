@@ -167,6 +167,12 @@ export class RoadMapService {
     if (!vehicleDoc) {
       throw new AppError('El vehículo especificado no existe.', 404);
     }
+    if (vehicleDoc.status === 'En mantenimiento') {
+      throw new AppError(
+        `El vehículo ${vehicleDoc.licensePlate} se encuentra en mantenimiento y no puede ser asignado a una hoja de ruta.`,
+        400
+      );
+    }
 
     if (!driver || !mongoose.isValidObjectId(driver)) {
       throw new AppError('Identificador de chofer inválido.', 400);
@@ -222,6 +228,12 @@ export class RoadMapService {
       }
       const vehicleExists = await VehicleModel.findById(data.vehicle);
       if (!vehicleExists) throw new AppError('El vehículo no existe.', 404);
+      if (vehicleExists.status === 'En mantenimiento') {
+        throw new AppError(
+          `El vehículo ${vehicleExists.licensePlate} se encuentra en mantenimiento y no puede ser asignado a una hoja de ruta.`,
+          400
+        );
+      }
       updateFields.vehicle = data.vehicle;
     }
 

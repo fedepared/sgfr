@@ -1,6 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import { App, Card, Select, Space, Tag, Tooltip } from 'antd';
-import { IdcardOutlined, SafetyCertificateOutlined, UserOutlined } from '@ant-design/icons';
+import { App, Button, Card, Select, Space, Tag, Tooltip } from 'antd';
+import {
+  IdcardOutlined,
+  SafetyCertificateOutlined,
+  UserAddOutlined,
+  UserOutlined,
+} from '@ant-design/icons';
+import { useNavigate } from 'react-router-dom';
 import type { ColumnsType } from 'antd/es/table';
 import {
   CrudHeaderActions,
@@ -12,6 +18,7 @@ import {
 import { driverService } from '../../services';
 import { useAuth, useFetch, usePaginatedFetch } from '../../hooks';
 import { ROLES } from '../../constants/roles.constant';
+import { ROUTES } from '../../constants/routes.constant';
 import { env } from '../../configs/env.config';
 import { formatLicenseLabel, getErrorMessage } from '../../utils';
 import type {
@@ -33,6 +40,7 @@ export const DriversPage: React.FC = () => {
   const [submitting, setSubmitting] = useState<boolean>(false);
 
   const { user } = useAuth();
+  const navigate = useNavigate();
   const { message } = App.useApp();
   const isCoordinator = user?.role === ROLES.COORDINATOR;
 
@@ -179,7 +187,7 @@ export const DriversPage: React.FC = () => {
       title: 'Usuario del Sistema',
       dataIndex: 'user',
       key: 'user',
-      render: (userRecord: DriverUser | string | null | undefined) => {
+      render: (userRecord: DriverUser | string | null | undefined, record: Driver) => {
         if (typeof userRecord === 'object' && userRecord !== null && userRecord.userName) {
           return (
             <Tag color="green" icon={<SafetyCertificateOutlined />}>
@@ -187,7 +195,24 @@ export const DriversPage: React.FC = () => {
             </Tag>
           );
         }
-        return <Tag color="default">Sin Cuenta</Tag>;
+        return (
+          <Space size="small">
+            <Tag color="default">Sin Cuenta</Tag>
+            {isCoordinator && (
+              <Button
+                type="link"
+                size="small"
+                icon={<UserAddOutlined />}
+                style={{ padding: 0 }}
+                onClick={() =>
+                  navigate(`${ROUTES.REGISTER_DRIVER}?driverId=${record._id}`)
+                }
+              >
+                Crear usuario
+              </Button>
+            )}
+          </Space>
+        );
       },
     },
     {
@@ -218,13 +243,23 @@ export const DriversPage: React.FC = () => {
         title="Gestión de Choferes"
         subtitle="Administración del personal de reparto, licencias habilitantes y credenciales de acceso"
         extra={
-          <CrudHeaderActions
-            onRefresh={refetch}
-            loading={loading}
-            onCreate={handleOpenCreateModal}
-            createLabel="Nuevo Chofer"
-            canCreate={isCoordinator}
-          />
+          <Space wrap>
+            {isCoordinator && (
+              <Button
+                icon={<UserAddOutlined />}
+                onClick={() => navigate(ROUTES.REGISTER_DRIVER)}
+              >
+                Alta Usuario Chofer
+              </Button>
+            )}
+            <CrudHeaderActions
+              onRefresh={refetch}
+              loading={loading}
+              onCreate={handleOpenCreateModal}
+              createLabel="Nuevo Chofer"
+              canCreate={isCoordinator}
+            />
+          </Space>
         }
       />
 

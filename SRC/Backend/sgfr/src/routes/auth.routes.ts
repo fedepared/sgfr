@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { authController } from '../controllers/auth.controller';
-import { authenticate } from '../middlewares/auth';
+import { authenticate, authorize } from '../middlewares/auth';
 
 const router = Router();
 
@@ -8,9 +8,11 @@ const router = Router();
  * @openapi
  * /api/auth/register:
  *   post:
- *     summary: Registrar un nuevo usuario
+ *     summary: Dar de alta un nuevo usuario de tipo chofer (solo coordinador)
  *     tags:
  *       - Autenticación
+ *     security:
+ *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -23,23 +25,46 @@ const router = Router();
  *             properties:
  *               userName:
  *                 type: string
- *                 example: nuevo_usuario
+ *                 example: nuevo_chofer
  *               password:
  *                 type: string
  *                 example: clave_secreta_123
- *               roleName:
+ *               driverId:
  *                 type: string
- *                 example: chofer
- *                 description: Rol del usuario (coordinador o chofer). Por defecto es chofer.
+ *                 description: ID opcional de un chofer existente sin cuenta para vincularle el nuevo usuario
+ *                 example: 671ff8890123456789abcde0
+ *               driverProfile:
+ *                 type: object
+ *                 description: Datos opcionales para crear el perfil de chofer junto con su usuario
+ *                 properties:
+ *                   name:
+ *                     type: string
+ *                     example: Martín
+ *                   lastName:
+ *                     type: string
+ *                     example: Pereyra
+ *                   idCard:
+ *                     type: number
+ *                     example: 39111222
+ *                   licenseType:
+ *                     type: string
+ *                     description: ID de MongoDB del tipo de licencia
+ *                     example: 671ff8890123456789abcdef
  *     responses:
  *       201:
- *         description: Usuario registrado exitosamente.
+ *         description: Usuario chofer dado de alta exitosamente.
  *       400:
- *         description: Datos requeridos faltantes o rol inexistente.
+ *         description: Datos requeridos faltantes o inválidos.
+ *       401:
+ *         description: No autenticado.
+ *       403:
+ *         description: Requiere rol coordinador o intento de crear otro rol.
  *       409:
- *         description: El nombre de usuario ya existe.
+ *         description: El nombre de usuario o DNI de chofer ya existe.
  */
-router.post('/register', (req, res, next) => authController.register(req, res, next));
+router.post('/register', authenticate, authorize('coordinador'), (req, res, next) =>
+  authController.register(req, res, next)
+);
 
 /**
  * @openapi
