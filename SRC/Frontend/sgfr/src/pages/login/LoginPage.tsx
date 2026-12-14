@@ -5,6 +5,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { AuthCardLayout } from '../../components/layout';
 import { useAuth } from '../../hooks';
 import { ROUTES } from '../../constants/routes.constant';
+import { SGFR_COLORS } from '../../configs/theme.config';
 import type { LoginCredentials } from '../../interfaces';
 
 interface LocationState {
@@ -50,22 +51,31 @@ export const LoginPage: React.FC = () => {
         onFinish={(values) => void handleSubmit(values)}
         autoComplete="off"
         size="large"
+        requiredMark={false}
       >
         <Form.Item
           name="userName"
+          label="Nombre de usuario"
           rules={[{ required: true, message: 'Por favor ingrese su usuario' }]}
         >
-          <Input prefix={<UserOutlined />} placeholder="Usuario" />
+          <Input
+            prefix={<UserOutlined style={{ color: SGFR_COLORS.textMuted }} />}
+            placeholder="Ej: coord_admin o chofer_juan"
+          />
         </Form.Item>
 
         <Form.Item
           name="password"
+          label="Contraseña"
           rules={[{ required: true, message: 'Por favor ingrese su contraseña' }]}
         >
-          <Input.Password prefix={<LockOutlined />} placeholder="Contraseña" />
+          <Input.Password
+            prefix={<LockOutlined style={{ color: SGFR_COLORS.textMuted }} />}
+            placeholder="Ingresa tu contraseña"
+          />
         </Form.Item>
 
-        <Form.Item style={{ marginBottom: 8 }}>
+        <Form.Item style={{ marginBottom: 4, marginTop: 8 }}>
           <Button
             type="primary"
             htmlType="submit"
@@ -73,7 +83,7 @@ export const LoginPage: React.FC = () => {
             loading={loading}
             block
           >
-            Iniciar Sesión
+            Ingresar
           </Button>
         </Form.Item>
       </Form>

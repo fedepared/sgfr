@@ -1,33 +1,53 @@
 import React from 'react';
 import type { ReactNode } from 'react';
-import { Typography, Row, Col, Space } from 'antd';
+import { Typography, Space } from 'antd';
+import { SGFR_COLORS } from '../../configs/theme.config';
 
 const { Title, Paragraph } = Typography;
 
 interface PageHeaderProps {
-  title: string;
+  title?: string;
   subtitle?: string;
   extra?: ReactNode;
 }
 
 export const PageHeader: React.FC<PageHeaderProps> = ({ title, subtitle, extra }) => {
   return (
-    <Row justify="space-between" align="middle" style={{ marginBottom: 24 }}>
-      <Col>
-        <Title level={3} style={{ margin: 0 }}>
+    <div
+      style={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        justifyContent: 'space-between',
+        alignItems: 'flex-start',
+        gap: 16,
+        marginBottom: 24,
+      }}
+    >
+      <div>
+        <Title
+          level={3}
+          style={{
+            margin: 0,
+            fontWeight: 800,
+            letterSpacing: '-0.025em',
+            color: SGFR_COLORS.textPrimary,
+          }}
+        >
           {title}
         </Title>
         {subtitle && (
-          <Paragraph type="secondary" style={{ margin: '4px 0 0 0' }}>
+          <Paragraph
+            style={{
+              margin: '4px 0 0 0',
+              color: SGFR_COLORS.textSecondary,
+              fontSize: 14,
+            }}
+          >
             {subtitle}
           </Paragraph>
         )}
-      </Col>
-      {extra && (
-        <Col>
-          <Space>{extra}</Space>
-        </Col>
-      )}
-    </Row>
+      </div>
+      {extra && <Space wrap>{extra}</Space>}
+    </div>
   );
 };

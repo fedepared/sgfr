@@ -1,6 +1,7 @@
 import React from 'react';
 import { Button, Popconfirm, Space, Tooltip } from 'antd';
 import { DeleteOutlined, EditOutlined, EyeOutlined } from '@ant-design/icons';
+import { SGFR_COLORS } from '../../configs/theme.config';
 
 export interface TableActionsProps {
   onView?: () => void;
@@ -28,10 +29,14 @@ export const TableActions: React.FC<TableActionsProps> = ({
   deleteDescription = '¿Estás seguro de que deseas eliminar este registro?',
 }) => {
   return (
-    <Space orientation="horizontal" size="small">
+    <Space orientation="horizontal" size={4}>
       {onView && (
         <Tooltip title={viewTooltip}>
-          <Button type="text" icon={<EyeOutlined />} onClick={onView} />
+          <Button
+            type="text"
+            icon={<EyeOutlined style={{ color: SGFR_COLORS.textSecondary }} />}
+            onClick={onView}
+          />
         </Tooltip>
       )}
 
@@ -39,7 +44,7 @@ export const TableActions: React.FC<TableActionsProps> = ({
         <Tooltip title={editTooltip}>
           <Button
             type="text"
-            icon={<EditOutlined style={{ color: '#1677ff' }} />}
+            icon={<EditOutlined style={{ color: SGFR_COLORS.amber }} />}
             onClick={onEdit}
           />
         </Tooltip>

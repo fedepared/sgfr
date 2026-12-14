@@ -35,22 +35,11 @@ const AboutRouteWrapper: React.FC = () => {
     <div
       style={{
         minHeight: '100vh',
-        background: '#f8f9fa',
-        padding: '24px 16px',
+        background: '#f6f5f2',
+        padding: '32px 16px',
       }}
     >
-      <div
-        style={{
-          maxWidth: 1040,
-          margin: '0 auto',
-          background: '#ffffff',
-          borderRadius: 16,
-          boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)',
-          border: '1px solid #f0f0f0',
-        }}
-      >
-        <AboutPage />
-      </div>
+      <AboutPage />
     </div>
   );
 };

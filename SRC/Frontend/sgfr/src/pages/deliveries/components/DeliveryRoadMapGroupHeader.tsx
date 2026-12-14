@@ -72,19 +72,19 @@ export const DeliveryRoadMapGroupHeader: React.FC<DeliveryRoadMapGroupHeaderProp
       }}
     >
       <Space wrap size="small">
-        <ExpandIcon style={{ fontSize: 12, color: '#1677ff' }} />
-        <ScheduleOutlined style={{ color: '#1677ff', fontSize: 15 }} />
-        <Text strong style={{ color: '#1d39c4' }}>
+        <ExpandIcon style={{ fontSize: 12, color: '#ea580c' }} />
+        <ScheduleOutlined style={{ color: '#ea580c', fontSize: 15 }} />
+        <Text strong style={{ color: '#9a3412' }}>
           Hoja de Ruta — {formatDate(roadMap.date)}
         </Text>
-        {isSameLocalDay(roadMap.date) && <Tag color="blue">Hoy</Tag>}
+        {isSameLocalDay(roadMap.date) && <Tag color="orange">Hoy</Tag>}
         {roadMap.vehicle && (
-          <Tag icon={<CarOutlined />} color="geekblue">
+          <Tag icon={<CarOutlined />} color="orange">
             {formatVehicleLabel(roadMap.vehicle)}
           </Tag>
         )}
         {roadMap.driver && (
-          <Tag icon={<UserOutlined />} color="cyan">
+          <Tag icon={<UserOutlined />} color="gold">
             {formatDriverName(roadMap.driver)}
           </Tag>
         )}
@@ -92,7 +92,7 @@ export const DeliveryRoadMapGroupHeader: React.FC<DeliveryRoadMapGroupHeaderProp
 
       <Space size="small">
         <Tag
-          color={deliveredCount === deliveriesCount ? 'success' : 'processing'}
+          color={deliveredCount === deliveriesCount ? 'success' : 'orange'}
           style={{ margin: 0 }}
         >
           {deliveredCount}/{deliveriesCount} entregadas

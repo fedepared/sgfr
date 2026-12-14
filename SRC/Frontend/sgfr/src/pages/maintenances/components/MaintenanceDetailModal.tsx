@@ -31,7 +31,7 @@ export const MaintenanceDetailModal: React.FC<MaintenanceDetailModalProps> = ({
             {vehicleObj ? (
               <Space wrap>
                 <strong>{vehicleObj.licensePlate}</strong>
-                <Tag color="blue">{vehicleObj.vehicleType}</Tag>
+                <Tag color="gold">{vehicleObj.vehicleType}</Tag>
                 <VehicleStatusTag status={vehicleObj.status} compact />
               </Space>
             ) : (

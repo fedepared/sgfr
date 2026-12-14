@@ -117,7 +117,6 @@ export const RoadMapFormModal: React.FC<RoadMapFormModalProps> = ({
         <Form.Item
           name="vehicle"
           label="Vehículo Asignado"
-          extra="Los vehículos en mantenimiento no pueden ser asignados a una hoja de ruta."
           rules={[
             { required: true, message: 'Selecciona un vehículo' },
             {
@@ -167,7 +166,7 @@ export const RoadMapFormModal: React.FC<RoadMapFormModalProps> = ({
         <Form.Item
           name="deliveries"
           label="Entregas a Asignar"
-          extra="Puedes seleccionar una o varias entregas para esta hoja de ruta."
+          
         >
           <Select
             mode="multiple"

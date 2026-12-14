@@ -165,14 +165,13 @@ export const MyRoadMapPage: React.FC = () => {
     <div>
       <PageHeader
         title="Mi Hoja de Ruta del Día"
-        subtitle={`Seguimiento de entregas asignadas para hoy (${formatDate(new Date().toISOString())})`}
+        subtitle={`Seguimiento de entregas asignadas del (${formatDate(new Date().toISOString())})`}
         extra={
           <Button
             icon={<ReloadOutlined />}
             onClick={() => void fetchTodayRoadMap()}
             loading={loading}
           >
-            Actualizar
           </Button>
         }
       />
@@ -222,7 +221,7 @@ export const MyRoadMapPage: React.FC = () => {
                 size="small"
                 title={
                   <Space>
-                    <CarOutlined style={{ color: '#1677ff' }} />
+                    <CarOutlined style={{ color: '#ea580c' }} />
                     <span>Vehículo y Chofer Asignados</span>
                   </Space>
                 }
@@ -234,7 +233,7 @@ export const MyRoadMapPage: React.FC = () => {
                       <Title level={5} style={{ margin: 0 }}>
                         {vehicleObj.licensePlate}
                       </Title>
-                      <Tag color="blue">{vehicleObj.vehicleType}</Tag>
+                      <Tag color="gold">{vehicleObj.vehicleType}</Tag>
                       <Text type="secondary">{vehicleObj.capacity.toLocaleString()} kg</Text>
                       <VehicleStatusTag status={vehicleObj.status} compact />
                     </Space>
@@ -244,10 +243,10 @@ export const MyRoadMapPage: React.FC = () => {
 
                   {driverObj && (
                     <Space wrap size="small">
-                      <UserOutlined style={{ color: '#52c41a' }} />
+                      <UserOutlined style={{ color: '#16a34a' }} />
                       <Text strong>{formatDriverName(driverObj)}</Text>
                       {driverObj.licenseType && (
-                        <Tag color="cyan">{formatLicenseLabel(driverObj.licenseType)}</Tag>
+                        <Tag color="gold">{formatLicenseLabel(driverObj.licenseType)}</Tag>
                       )}
                     </Space>
                   )}
@@ -263,26 +262,27 @@ export const MyRoadMapPage: React.FC = () => {
                       title="Entregadas"
                       value={stats.delivered}
                       suffix={`/ ${stats.total}`}
-                      prefix={<CheckCircleOutlined style={{ color: '#52c41a' }} />}
+                      prefix={<CheckCircleOutlined style={{ color: '#16a34a' }} />}
                     />
                   </Col>
                   <Col xs={8}>
                     <Statistic
                       title="Pendientes"
                       value={stats.pending}
-                      prefix={<ClockCircleOutlined style={{ color: '#1677ff' }} />}
+                      prefix={<ClockCircleOutlined style={{ color: '#d97706' }} />}
                     />
                   </Col>
                   <Col xs={8}>
                     <Statistic
                       title="Fallidas"
                       value={stats.failed}
-                      prefix={<WarningOutlined style={{ color: '#ff4d4f' }} />}
+                      prefix={<WarningOutlined style={{ color: '#dc2626' }} />}
                     />
                   </Col>
                   <Col xs={24}>
                     <Progress
                       percent={stats.percent}
+                      strokeColor={stats.percent === 100 ? '#16a34a' : '#ea580c'}
                       status={stats.percent === 100 ? 'success' : 'active'}
                     />
                   </Col>
@@ -296,7 +296,7 @@ export const MyRoadMapPage: React.FC = () => {
             title={`Entregas del Día (${filteredDeliveries.length})`}
             extra={
               <Select
-                placeholder="Filtrar por estado"
+                placeholder="Estado"
                 allowClear
                 style={{ width: 190 }}
                 value={statusFilter}
@@ -322,12 +322,12 @@ export const MyRoadMapPage: React.FC = () => {
                       style={{
                         borderLeft:
                           delivery.status === 'Entregado'
-                            ? '4px solid #52c41a'
+                            ? '4px solid #16a34a'
                             : delivery.status === 'Fallo en la entrega'
-                              ? '4px solid #ff4d4f'
+                              ? '4px solid #dc2626'
                               : delivery.status === 'En camino'
-                                ? '4px solid #faad14'
-                                : '4px solid #1677ff',
+                                ? '4px solid #ea580c'
+                                : '4px solid #d97706',
                       }}
                     >
                       <Row gutter={[16, 12]} align="middle" justify="space-between">
@@ -335,10 +335,10 @@ export const MyRoadMapPage: React.FC = () => {
                           <Space orientation="vertical" size={6} style={{ width: '100%' }}>
                             <Space wrap>
                               <Tag color="default">#{index + 1}</Tag>
-                              <UserOutlined style={{ color: '#1677ff' }} />
+                              <UserOutlined style={{ color: '#ea580c' }} />
                               <strong>{formatCustomerName(delivery.customer)}</strong>
                               <DeliveryStatusTag status={delivery.status} />
-                              <Tag icon={<ClockCircleOutlined />} color="purple">
+                              <Tag icon={<ClockCircleOutlined />} color="default">
                                 {delivery.timeRange}
                               </Tag>
                               <Text type="secondary">{delivery.distance} km</Text>

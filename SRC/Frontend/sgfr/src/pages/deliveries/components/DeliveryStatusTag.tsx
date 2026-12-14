@@ -18,13 +18,13 @@ export const DeliveryStatusTag: React.FC<DeliveryStatusTagProps> = ({ status }) 
       return <Tag color="default">Creado</Tag>;
     case 'En Preparación':
       return (
-        <Tag color="blue" icon={<SyncOutlined spin />}>
+        <Tag color="gold" icon={<SyncOutlined spin />}>
           En Preparación
         </Tag>
       );
     case 'En camino':
       return (
-        <Tag color="processing" icon={<CompassOutlined />}>
+        <Tag color="orange" icon={<CompassOutlined />}>
           En camino
         </Tag>
       );

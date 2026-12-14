@@ -10,6 +10,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { PageHeader } from '../../../components/common';
 import { env } from '../../../configs/env.config';
+import { SGFR_COLORS } from '../../../configs/theme.config';
 import { ROUTES } from '../../../constants/routes.constant';
 import { useFetch } from '../../../hooks';
 import type { Delivery, RoadMap } from '../../../interfaces';
@@ -75,9 +76,10 @@ export const DriverHomeSummary: React.FC<DriverHomeSummaryProps> = ({ userName }
             title="Entregas de Hoy"
             value={summary.total}
             subtitle={roadMap ? 'Asignadas en tu hoja de ruta' : 'Sin ruta asignada para hoy'}
-            prefix={<CompassOutlined style={{ color: '#1677ff' }} />}
-            background="#f0f5ff"
-            borderColor="#adc6ff"
+            prefix={<CompassOutlined />}
+            background={SGFR_COLORS.primarySoftBg}
+            borderColor={SGFR_COLORS.primarySoftBorder}
+            valueColor={SGFR_COLORS.primary}
             loading={loading}
             onClick={() => navigate(ROUTES.MY_ROADMAP)}
           />
@@ -88,11 +90,13 @@ export const DriverHomeSummary: React.FC<DriverHomeSummaryProps> = ({ userName }
             title="Entregas Completadas"
             value={summary.completed}
             suffix={`/ ${summary.total}`}
-            subtitle={summary.failed > 0 ? `${summary.failed} con incidencia` : 'Sin entregas fallidas'}
+            subtitle={
+              summary.failed > 0 ? `${summary.failed} con incidencia` : 'Sin entregas fallidas'
+            }
             prefix={<CheckCircleOutlined />}
-            background="#f6ffed"
-            borderColor="#b7eb8f"
-            valueColor="#389e0d"
+            background={SGFR_COLORS.successSoftBg}
+            borderColor={SGFR_COLORS.successSoftBorder}
+            valueColor={SGFR_COLORS.success}
             loading={loading}
             onClick={() => navigate(ROUTES.MY_ROADMAP)}
           />
@@ -104,9 +108,9 @@ export const DriverHomeSummary: React.FC<DriverHomeSummaryProps> = ({ userName }
             value={summary.remaining}
             subtitle="Por completar en la jornada"
             prefix={<ClockCircleOutlined />}
-            background="#fffbe6"
-            borderColor="#ffe58f"
-            valueColor="#d48806"
+            background={SGFR_COLORS.amberSoftBg}
+            borderColor={SGFR_COLORS.amberSoftBorder}
+            valueColor="#b45309"
             loading={loading}
             onClick={() => navigate(ROUTES.MY_ROADMAP)}
           />
@@ -117,9 +121,10 @@ export const DriverHomeSummary: React.FC<DriverHomeSummaryProps> = ({ userName }
             title="Vehículo Asignado"
             value={summary.vehicleLabel}
             subtitle={summary.vehicleSubtitle}
-            prefix={<CarOutlined style={{ color: '#722ed1' }} />}
-            background="#f9f0ff"
-            borderColor="#d3adf7"
+            prefix={<CarOutlined />}
+            background={SGFR_COLORS.stoneBadgeBg}
+            borderColor={SGFR_COLORS.stoneBadgeBorder}
+            valueColor={SGFR_COLORS.bronze}
             loading={loading}
             onClick={() => navigate(ROUTES.VEHICLES)}
           />

@@ -104,14 +104,14 @@ export const RoadMapDetailModal: React.FC<RoadMapDetailModalProps> = ({
             <Descriptions.Item label="Fecha de Reparto">
               <Space>
                 <strong>{formatDate(roadMap.date)}</strong>
-                {isSameLocalDay(roadMap.date) && <Tag color="blue">Hoy</Tag>}
+                {isSameLocalDay(roadMap.date) && <Tag color="orange">Hoy</Tag>}
               </Space>
             </Descriptions.Item>
             <Descriptions.Item label="Vehículo">
               {vehicleObj ? (
                 <Space wrap>
                   <strong>{vehicleObj.licensePlate}</strong>
-                  <Tag color="blue">{vehicleObj.vehicleType}</Tag>
+                  <Tag color="gold">{vehicleObj.vehicleType}</Tag>
                   <Text type="secondary">({vehicleObj.capacity.toLocaleString()} kg)</Text>
                   <VehicleStatusTag status={vehicleObj.status} compact />
                 </Space>
@@ -125,7 +125,7 @@ export const RoadMapDetailModal: React.FC<RoadMapDetailModalProps> = ({
                   <strong>{formatDriverName(driverObj)}</strong>
                   <Text type="secondary">DNI: {driverObj.idCard?.toLocaleString()}</Text>
                   {driverObj.licenseType && (
-                    <Tag color="cyan">{formatLicenseLabel(driverObj.licenseType)}</Tag>
+                    <Tag color="gold">{formatLicenseLabel(driverObj.licenseType)}</Tag>
                   )}
                 </Space>
               ) : (
@@ -136,7 +136,7 @@ export const RoadMapDetailModal: React.FC<RoadMapDetailModalProps> = ({
               <Space wrap>
                 <Tag color="default">Total: {summary.total}</Tag>
                 <Tag color="success">Entregadas: {summary.delivered}</Tag>
-                <Tag color="processing">En camino: {summary.inProgress}</Tag>
+                <Tag color="orange">En camino: {summary.inProgress}</Tag>
                 {summary.failed > 0 && <Tag color="error">Fallidas: {summary.failed}</Tag>}
               </Space>
             </Descriptions.Item>
@@ -224,10 +224,10 @@ export const RoadMapDetailModal: React.FC<RoadMapDetailModalProps> = ({
                       <List.Item.Meta
                         title={
                           <Space wrap>
-                            <UserOutlined style={{ color: '#1677ff' }} />
+                            <UserOutlined style={{ color: '#ea580c' }} />
                             <strong>{formatCustomerName(delivery.customer)}</strong>
                             <DeliveryStatusTag status={delivery.status} />
-                            <Tag icon={<ClockCircleOutlined />} color="purple">
+                            <Tag icon={<ClockCircleOutlined />} color="default">
                               {delivery.timeRange}
                             </Tag>
                           </Space>

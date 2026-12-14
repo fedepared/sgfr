@@ -105,7 +105,7 @@ export const CustomersPage: React.FC = () => {
       key: 'fullName',
       render: (_: unknown, record: Customer) => (
         <Space>
-          <UserOutlined style={{ color: '#1677ff' }} />
+          <UserOutlined style={{ color: '#ea580c' }} />
           <strong>
             {record.lastName}, {record.name}
           </strong>
@@ -135,10 +135,10 @@ export const CustomersPage: React.FC = () => {
         return (
           <Tooltip title={record.addresses.map((a) => a.street).join(' | ')}>
             <Space orientation="horizontal" size="small">
-              <HomeOutlined style={{ color: '#1677ff' }} />
+              <HomeOutlined style={{ color: '#d97706' }} />
               <span>{formatAddress(first)}</span>
               {record.addresses.length > 1 && (
-                <Tag color="blue">+{record.addresses.length - 1}</Tag>
+                <Tag color="orange">+{record.addresses.length - 1}</Tag>
               )}
             </Space>
           </Tooltip>
@@ -169,7 +169,6 @@ export const CustomersPage: React.FC = () => {
     <div>
       <PageHeader
         title="Gestión de Clientes"
-        subtitle="Administración del padrón de destinatarios, domicilios de entrega e identificadores"
         extra={
           <CrudHeaderActions
             onRefresh={refetch}

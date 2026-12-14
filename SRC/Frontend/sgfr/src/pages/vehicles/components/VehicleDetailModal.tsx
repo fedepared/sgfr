@@ -56,7 +56,7 @@ export const VehicleDetailModal: React.FC<VehicleDetailModalProps> = ({ vehicle,
               <strong>{vehicle.licensePlate}</strong>
             </Descriptions.Item>
             <Descriptions.Item label="Tipo de Vehículo">
-              <Tag color="blue">{vehicle.vehicleType}</Tag>
+              <Tag color="gold">{vehicle.vehicleType}</Tag>
             </Descriptions.Item>
             <Descriptions.Item label="Capacidad Máxima">
               {vehicle.capacity.toLocaleString()} kg

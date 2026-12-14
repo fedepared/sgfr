@@ -145,7 +145,7 @@ export const DriversPage: React.FC = () => {
       key: 'fullName',
       render: (_: unknown, record: Driver) => (
         <Space>
-          <UserOutlined style={{ color: '#1677ff' }} />
+          <UserOutlined style={{ color: '#ea580c' }} />
           <strong>
             {record.lastName}, {record.name}
           </strong>
@@ -172,7 +172,7 @@ export const DriversPage: React.FC = () => {
         if (typeof license === 'object' && license !== null) {
           return (
             <Tooltip title={license.description}>
-              <Tag color="cyan">
+              <Tag color="gold">
                 {license.licenseTypeLetter}
                 {license.licenseTypeNumber}
               </Tag>
@@ -241,17 +241,9 @@ export const DriversPage: React.FC = () => {
     <div>
       <PageHeader
         title="Gestión de Choferes"
-        subtitle="Administración del personal de reparto, licencias habilitantes y credenciales de acceso"
+        
         extra={
           <Space wrap>
-            {isCoordinator && (
-              <Button
-                icon={<UserAddOutlined />}
-                onClick={() => navigate(ROUTES.REGISTER_DRIVER)}
-              >
-                Alta Usuario Chofer
-              </Button>
-            )}
             <CrudHeaderActions
               onRefresh={refetch}
               loading={loading}
@@ -274,7 +266,7 @@ export const DriversPage: React.FC = () => {
           hasActiveFilters={Boolean(appliedSearch || selectedLicenseType)}
         >
           <Select
-            placeholder="Filtrar por Licencia"
+            placeholder="Licencia"
             allowClear
             style={{ width: 220 }}
             value={selectedLicenseType}

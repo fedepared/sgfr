@@ -53,7 +53,7 @@ export const DeliveryDetailModal: React.FC<DeliveryDetailModalProps> = ({
             </Descriptions.Item>
             <Descriptions.Item label="Dirección de Entrega">{delivery.address}</Descriptions.Item>
             <Descriptions.Item label="Franja Horaria">
-              <Tag color="purple">{delivery.timeRange}</Tag>
+              <Tag color="default">{delivery.timeRange}</Tag>
             </Descriptions.Item>
             <Descriptions.Item label="Distancia">{delivery.distance} km</Descriptions.Item>
             <Descriptions.Item label="Estado Actual">
@@ -64,10 +64,10 @@ export const DeliveryDetailModal: React.FC<DeliveryDetailModalProps> = ({
                 <Space wrap size="small">
                   <strong>{formatDate(delivery.roadMap.date)}</strong>
                   {delivery.roadMap.vehicle && (
-                    <Tag color="geekblue">{formatVehicleLabel(delivery.roadMap.vehicle)}</Tag>
+                    <Tag color="orange">{formatVehicleLabel(delivery.roadMap.vehicle)}</Tag>
                   )}
                   {delivery.roadMap.driver && (
-                    <Tag color="cyan">{formatDriverName(delivery.roadMap.driver)}</Tag>
+                    <Tag color="gold">{formatDriverName(delivery.roadMap.driver)}</Tag>
                   )}
                 </Space>
               ) : (

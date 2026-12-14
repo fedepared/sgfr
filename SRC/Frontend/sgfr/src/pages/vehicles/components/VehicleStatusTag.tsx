@@ -4,8 +4,8 @@ import type { VehicleStatus } from '../../../interfaces';
 
 const VEHICLE_STATUS_COLORS: Record<VehicleStatus, string> = {
   Disponible: 'success',
-  'En ruta': 'processing',
-  'En mantenimiento': 'warning',
+  'En ruta': 'orange',
+  'En mantenimiento': 'gold',
   'Fuera de servicio': 'error',
 };
 
@@ -20,7 +20,7 @@ export const VehicleStatusTag: React.FC<VehicleStatusTagProps> = ({ status, comp
   return (
     <Tag
       color={color}
-      style={compact ? { margin: 0, padding: '0 4px', fontSize: 11 } : undefined}
+      style={compact ? { margin: 0, padding: '0 6px', fontSize: 11 } : undefined}
     >
       {status}
     </Tag>

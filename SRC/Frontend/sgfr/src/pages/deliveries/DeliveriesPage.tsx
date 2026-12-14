@@ -300,7 +300,7 @@ export const DeliveriesPage: React.FC = () => {
 
         return (
           <Space style={{ paddingLeft: 12 }}>
-            <UserOutlined style={{ color: '#1677ff' }} />
+            <UserOutlined style={{ color: '#ea580c' }} />
             <strong>{formatCustomerName(record.delivery.customer)}</strong>
           </Space>
         );
@@ -336,7 +336,7 @@ export const DeliveriesPage: React.FC = () => {
       render: (_: unknown, record: DeliveryTableRow) => {
         if (record.kind === 'group') return null;
         return (
-          <Tag icon={<ClockCircleOutlined />} color="purple">
+          <Tag icon={<ClockCircleOutlined />} color="default">
             {record.delivery.timeRange}
           </Tag>
         );
@@ -402,7 +402,7 @@ export const DeliveriesPage: React.FC = () => {
     <div>
       <PageHeader
         title="Gestión de Entregas"
-        subtitle="Administración logística de pedidos agrupados por hoja de ruta, franjas horarias y estados"
+        
         extra={
           <CrudHeaderActions
             onRefresh={refetch}
@@ -424,7 +424,7 @@ export const DeliveriesPage: React.FC = () => {
           hasActiveFilters={hasActiveFilters}
         >
           <Select
-            placeholder="Filtrar por Hoja de Ruta"
+            placeholder="Hoja de Ruta"
             allowClear
             showSearch
             optionFilterProp="label"
@@ -447,7 +447,7 @@ export const DeliveriesPage: React.FC = () => {
           />
 
           <Select
-            placeholder="Filtrar por Cliente"
+            placeholder="Cliente"
             allowClear
             showSearch
             optionFilterProp="label"
@@ -504,7 +504,7 @@ export const DeliveriesPage: React.FC = () => {
               return {
                 onClick: () => toggleGroupCollapse(record.groupId),
                 style: {
-                  background: record.roadMap ? '#f0f5ff' : '#fafafa',
+                  background: record.roadMap ? '#fff7ed' : '#faf9f7',
                   cursor: 'pointer',
                 },
               };

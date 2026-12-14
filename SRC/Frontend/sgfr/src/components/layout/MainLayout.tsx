@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Layout, Menu, Button, Avatar, Dropdown, Space, Typography, Tag, theme } from 'antd';
+import { Layout, Menu, Button, Avatar, Dropdown, Space, Typography, Tag } from 'antd';
 import {
   MenuFoldOutlined,
   MenuUnfoldOutlined,
@@ -20,22 +20,56 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks';
 import { ROUTES } from '../../constants/routes.constant';
 import { ROLES } from '../../constants/roles.constant';
+import { SGFR_COLORS } from '../../configs/theme.config';
 import type { MenuProps } from 'antd';
 
 const { Header, Sider, Content, Footer } = Layout;
 const { Text } = Typography;
+
+const ROUTE_LABELS: Record<string, string> = {
+  [ROUTES.HOME]: 'Panel Principal',
+  [ROUTES.MY_ROADMAP]: 'Mi Hoja de Ruta',
+  [ROUTES.ROADMAPS]: 'Hojas de Ruta',
+  [ROUTES.DELIVERIES]: 'Entregas',
+  [ROUTES.CUSTOMERS]: 'Clientes',
+  [ROUTES.VEHICLES]: 'Vehículos',
+  [ROUTES.MAINTENANCES]: 'Mantenimientos y Gastos',
+  [ROUTES.DRIVERS]: 'Choferes',
+  [ROUTES.REGISTER_DRIVER]: 'Alta de Usuarios',
+  [ROUTES.ABOUT]: 'Acerca del Proyecto',
+};
+
+const BrandTruckIcon: React.FC = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path
+      d="M3 6.5C3 5.67157 3.67157 5 4.5 5H14.5C15.3284 5 16 5.67157 16 6.5V16H3V6.5Z"
+      fill="#ffffff"
+    />
+    <path
+      d="M16 9H19.191C19.7573 9 20.275 9.31992 20.5282 9.82635L21.8422 12.4543C21.946 12.6619 22 12.8908 22 13.1228V16H16V9Z"
+      fill="#ffedd5"
+    />
+    <circle cx="7.5" cy="17.5" r="2.2" fill="#1c1917" stroke="#ffffff" strokeWidth="1.5" />
+    <circle cx="18.5" cy="17.5" r="2.2" fill="#1c1917" stroke="#ffffff" strokeWidth="1.5" />
+  </svg>
+);
 
 export const MainLayout: React.FC = () => {
   const [collapsed, setCollapsed] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
-  const {
-    token: { colorBgContainer, borderRadiusLG },
-  } = theme.useToken();
 
   const isCoordinator = user?.role === ROLES.COORDINATOR;
   const isDriver = user?.role === ROLES.DRIVER;
+
+  const currentSectionLabel = ROUTE_LABELS[location.pathname] || 'SGFR';
+
+  const dividerItem = (key: string) => ({
+    key,
+    type: 'divider' as const,
+    style: { borderColor: '#292524', margin: '10px 14px' },
+  });
 
   const menuItems: MenuProps['items'] = [
     {
@@ -43,7 +77,6 @@ export const MainLayout: React.FC = () => {
       icon: <DashboardOutlined />,
       label: 'Panel Principal',
     },
-    // Vista exclusiva de Chofer
     ...(isDriver
       ? [
           {
@@ -53,9 +86,9 @@ export const MainLayout: React.FC = () => {
           },
         ]
       : []),
-    // Vistas exclusivas de Coordinador
     ...(isCoordinator
       ? [
+          dividerItem('div-ops'),
           {
             key: ROUTES.ROADMAPS,
             icon: <ScheduleOutlined />,
@@ -73,6 +106,7 @@ export const MainLayout: React.FC = () => {
           },
         ]
       : []),
+    dividerItem('div-fleet'),
     {
       key: ROUTES.VEHICLES,
       icon: <CarOutlined />,
@@ -93,10 +127,11 @@ export const MainLayout: React.FC = () => {
           {
             key: ROUTES.REGISTER_DRIVER,
             icon: <UserAddOutlined />,
-            label: 'Alta Usuario Chofer',
+            label: 'Alta Usuario',
           },
         ]
       : []),
+    dividerItem('div-sys'),
     {
       key: ROUTES.ABOUT,
       icon: <InfoCircleOutlined />,
@@ -118,19 +153,24 @@ export const MainLayout: React.FC = () => {
       key: 'user-info',
       disabled: true,
       label: (
-        <div style={{ padding: '4px 0' }}>
-          <Text strong>{user?.userName || 'Usuario'}</Text>
+        <div style={{ padding: '4px 2px' }}>
+          <Text strong style={{ color: SGFR_COLORS.textPrimary }}>
+            {user?.userName || 'Usuario'}
+          </Text>
           <br />
-          <Text type="secondary" style={{ fontSize: 12 }}>
+          <Text type="secondary" style={{ fontSize: 12, textTransform: 'capitalize' }}>
             Rol: {user?.role || 'Invitado'}
           </Text>
         </div>
       ),
     },
     {
+      type: 'divider',
+    },
+    {
       key: 'about',
       icon: <InfoCircleOutlined />,
-      label: 'Acerca de',
+      label: 'Acerca del Proyecto',
       onClick: () => navigate(ROUTES.ABOUT),
     },
     {
@@ -147,79 +187,188 @@ export const MainLayout: React.FC = () => {
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
-      <Sider trigger={null} collapsible collapsed={collapsed} theme="dark">
+      <Sider
+        trigger={null}
+        collapsible
+        collapsed={collapsed}
+        width={248}
+        collapsedWidth={80}
+        breakpoint="lg"
+        onBreakpoint={(broken) => setCollapsed(broken)}
+        theme="dark"
+        style={{
+          background: SGFR_COLORS.darkSider,
+          borderRight: '1px solid #292524',
+          position: 'sticky',
+          top: 0,
+          height: '100vh',
+          overflowY: 'auto',
+        }}
+      >
         <div
           style={{
-            height: 64,
+            height: 68,
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center',
-            padding: '0 16px',
-            color: '#fff',
-            fontWeight: 'bold',
-            fontSize: collapsed ? 16 : 18,
-            letterSpacing: 1,
-            background: 'rgba(255, 255, 255, 0.05)',
+            justifyContent: collapsed ? 'center' : 'flex-start',
+            gap: 12,
+            padding: collapsed ? '0 12px' : '0 20px',
+            borderBottom: '1px solid #292524',
+            marginBottom: 8,
             cursor: 'pointer',
+            userSelect: 'none',
           }}
           onClick={() => navigate(ROUTES.HOME)}
         >
-          {collapsed ? 'SGFR' : '🚚 SGFR'}
+          <div
+            style={{
+              width: 36,
+              height: 36,
+              borderRadius: 10,
+              background: 'linear-gradient(135deg, #f97316 0%, #c2410c 100%)',
+              boxShadow: '0 4px 12px rgba(234, 88, 12, 0.35)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+            }}
+          >
+            <BrandTruckIcon />
+          </div>
+
+          {!collapsed && (
+            <div style={{ lineHeight: 1.15, overflow: 'hidden' }}>
+              <div
+                style={{
+                  color: '#fafaf9',
+                  fontWeight: 800,
+                  fontSize: 17,
+                  letterSpacing: '0.03em',
+                }}
+              >
+                SGFR
+              </div>
+              <div
+                style={{
+                  color: '#a8a29e',
+                  fontSize: 11.5,
+                  fontWeight: 500,
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                Flota y Reparto
+              </div>
+            </div>
+          )}
         </div>
+
         <Menu
           theme="dark"
           mode="inline"
           selectedKeys={[location.pathname]}
           items={menuItems}
           onClick={handleMenuClick}
+          style={{
+            background: 'transparent',
+            borderInlineEnd: 'none',
+            paddingBottom: 16,
+          }}
         />
       </Sider>
-      <Layout>
+
+      <Layout style={{ background: SGFR_COLORS.canvasBg }}>
         <Header
           style={{
             padding: '0 24px',
-            background: colorBgContainer,
+            background: 'rgba(255, 255, 255, 0.88)',
+            backdropFilter: 'blur(10px)',
+            WebkitBackdropFilter: 'blur(10px)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            boxShadow: '0 1px 4px rgba(0,21,41,0.08)',
-            zIndex: 1,
+            borderBottom: `1px solid ${SGFR_COLORS.borderSubtle}`,
+            position: 'sticky',
+            top: 0,
+            zIndex: 20,
           }}
         >
-          <Button
-            type="text"
-            icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-            onClick={() => setCollapsed(!collapsed)}
-            style={{ fontSize: '16px', width: 48, height: 48 }}
-          />
+          <Space size={12} align="center">
+            <Button
+              type="text"
+              icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+              onClick={() => setCollapsed(!collapsed)}
+              style={{
+                fontSize: 16,
+                width: 40,
+                height: 40,
+                borderRadius: 10,
+                color: SGFR_COLORS.textSecondary,
+              }}
+            />
+            <Text
+              strong
+              style={{
+                fontSize: 14.5,
+                color: SGFR_COLORS.textSecondary,
+                letterSpacing: '-0.01em',
+              }}
+            >
+              {currentSectionLabel}
+            </Text>
+          </Space>
 
-          <Space orientation="horizontal" size="middle">
-            {user?.role && (
-              <Tag color="blue" style={{ textTransform: 'capitalize' }}>
-                {user.role}
-              </Tag>
-            )}
+          <Space orientation="horizontal" size={12}>
+            
             <Dropdown menu={{ items: userMenuItems }} placement="bottomRight" arrow>
-              <Space style={{ cursor: 'pointer' }}>
-                <Avatar icon={<UserOutlined />} style={{ backgroundColor: '#1677ff' }} />
-                <Text strong>{user?.userName || 'Usuario'}</Text>
-              </Space>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  cursor: 'pointer',
+                  padding: '4px 12px 4px 5px',
+                  borderRadius: 999,
+                  background: SGFR_COLORS.surfaceSubtle,
+                  border: `1px solid ${SGFR_COLORS.border}`,
+                  transition: 'border-color 0.15s ease',
+                }}
+              >
+                <Avatar
+                  size={30}
+                  icon={<UserOutlined />}
+                  style={{
+                    background: 'linear-gradient(135deg, #f97316 0%, #c2410c 100%)',
+                  }}
+                />
+                <Text strong style={{ fontSize: 13.5, color: SGFR_COLORS.textPrimary }}>
+                  {user?.userName || 'Usuario'}
+                </Text>
+              </div>
             </Dropdown>
           </Space>
         </Header>
-        <Content
+
+        <Content>
+          <div className="sgfr-main-content">
+            <Outlet />
+          </div>
+        </Content>
+
+        <Footer
           style={{
-            margin: '24px 16px',
-            padding: 24,
-            minHeight: 280,
-            background: colorBgContainer,
-            borderRadius: borderRadiusLG,
+            textAlign: 'center',
+            color: SGFR_COLORS.textMuted,
+            fontSize: 12.5,
+            padding: '16px 24px 24px',
           }}
         >
-          <Outlet />
-        </Content>
-        <Footer style={{ textAlign: 'center', color: '#8c8c8c' }}>
-          SGFR - Sistema de Gestión de Flotas y Repartos © {new Date().getFullYear()} - Proyecto Programación III
+          SGFR · Sistema de Gestión de Flotas y Repartos © {new Date().getFullYear()} — Programación III - <Button
+          type="link"
+          
+          onClick={() => navigate(ROUTES.ABOUT)}
+        >
+          Acerca del Proyecto
+        </Button>
         </Footer>
       </Layout>
     </Layout>

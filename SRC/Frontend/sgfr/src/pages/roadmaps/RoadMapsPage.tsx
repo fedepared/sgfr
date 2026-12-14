@@ -184,9 +184,9 @@ export const RoadMapsPage: React.FC = () => {
       key: 'date',
       render: (date: string) => (
         <Space>
-          <CalendarOutlined style={{ color: '#1677ff' }} />
+          <CalendarOutlined style={{ color: '#ea580c' }} />
           <strong>{formatDate(date)}</strong>
-          {isSameLocalDay(date) && <Tag color="blue">Hoy</Tag>}
+          {isSameLocalDay(date) && <Tag color="orange">Hoy</Tag>}
         </Space>
       ),
       sorter: (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
@@ -201,9 +201,9 @@ export const RoadMapsPage: React.FC = () => {
         }
         return (
           <Space wrap size="small">
-            <CarOutlined style={{ color: '#1677ff' }} />
+            <CarOutlined style={{ color: '#ea580c' }} />
             <strong>{vehicle.licensePlate}</strong>
-            <Tag color="blue">{vehicle.vehicleType}</Tag>
+            <Tag color="gold">{vehicle.vehicleType}</Tag>
             <VehicleStatusTag status={vehicle.status} compact />
           </Space>
         );
@@ -219,7 +219,7 @@ export const RoadMapsPage: React.FC = () => {
         }
         return (
           <Space>
-            <UserOutlined style={{ color: '#52c41a' }} />
+            <UserOutlined style={{ color: '#16a34a' }} />
             <div>
               <strong>{formatDriverName(driver)}</strong>
               <div style={{ fontSize: 12, color: '#8c8c8c' }}>
@@ -246,7 +246,7 @@ export const RoadMapsPage: React.FC = () => {
 
         return (
           <Space wrap size="small">
-            <Tag color={delivered === total ? 'success' : 'processing'}>
+            <Tag color={delivered === total ? 'success' : 'orange'}>
               {delivered}/{total} entregadas
             </Tag>
             {failed > 0 && <Tag color="error">{failed} fallida(s)</Tag>}
@@ -278,7 +278,6 @@ export const RoadMapsPage: React.FC = () => {
     <div>
       <PageHeader
         title="Hojas de Ruta"
-        subtitle="Planificación diaria asignando vehículo, chofer y conjunto de entregas por fecha"
         extra={
           <CrudHeaderActions
             onRefresh={refetch}
@@ -292,7 +291,7 @@ export const RoadMapsPage: React.FC = () => {
       <Card>
         <FilterBar onReset={handleResetFilters} hasActiveFilters={hasActiveFilters}>
           <Select
-            placeholder="Filtrar por Vehículo"
+            placeholder="Vehículo"
             allowClear
             showSearch
             optionFilterProp="label"
@@ -309,7 +308,7 @@ export const RoadMapsPage: React.FC = () => {
           />
 
           <Select
-            placeholder="Filtrar por Chofer"
+            placeholder="Chofer"
             allowClear
             showSearch
             optionFilterProp="label"

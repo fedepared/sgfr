@@ -16,13 +16,13 @@ const TYPE_STYLE_MAP: Record<
   VehicleMaintenanceType,
   { color: string; icon: React.ReactNode }
 > = {
-  Combustible: { color: 'gold', icon: <FireOutlined /> },
-  Service: { color: 'blue', icon: <SettingOutlined /> },
+  Combustible: { color: 'orange', icon: <FireOutlined /> },
+  Service: { color: 'gold', icon: <SettingOutlined /> },
   Reparaciones: { color: 'volcano', icon: <ToolOutlined /> },
-  'Aceite y filtro': { color: 'cyan', icon: <SettingOutlined /> },
-  Correa: { color: 'purple', icon: <BuildOutlined /> },
-  Gomeria: { color: 'geekblue', icon: <ToolOutlined /> },
-  'Alineación y Balanceo': { color: 'processing', icon: <SettingOutlined /> },
+  'Aceite y filtro': { color: 'lime', icon: <SettingOutlined /> },
+  Correa: { color: 'warning', icon: <BuildOutlined /> },
+  Gomeria: { color: 'default', icon: <ToolOutlined /> },
+  'Alineación y Balanceo': { color: 'gold', icon: <SettingOutlined /> },
   Otros: { color: 'default', icon: <ToolOutlined /> },
 };
 

@@ -20,7 +20,7 @@ export const CrudHeaderActions: React.FC<CrudHeaderActionsProps> = ({
   return (
     <Space>
       <Button icon={<ReloadOutlined />} onClick={() => void onRefresh()} loading={loading}>
-        Refrescar
+        
       </Button>
       {canCreate && onCreate && (
         <Button type="primary" icon={<PlusOutlined />} onClick={onCreate}>

@@ -26,7 +26,7 @@ export const DriverDetailModal: React.FC<DriverDetailModalProps> = ({ driver, on
           </Descriptions.Item>
           <Descriptions.Item label="DNI">{driver.idCard?.toLocaleString()}</Descriptions.Item>
           <Descriptions.Item label="Tipo de Licencia">
-            <Tag color="cyan">{formatLicenseLabel(driver.licenseType)}</Tag>
+            <Tag color="gold">{formatLicenseLabel(driver.licenseType)}</Tag>
           </Descriptions.Item>
           <Descriptions.Item label="Cuenta de Usuario">
             {typeof driver.user === 'object' && driver.user?.userName ? (

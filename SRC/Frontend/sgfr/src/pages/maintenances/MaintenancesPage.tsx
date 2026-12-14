@@ -182,7 +182,7 @@ export const MaintenancesPage: React.FC = () => {
       key: 'date',
       render: (date: string) => (
         <Space size="small">
-          <CalendarOutlined style={{ color: '#1677ff' }} />
+          <CalendarOutlined style={{ color: '#ea580c' }} />
           <span>{formatDate(date)}</span>
         </Space>
       ),
@@ -198,9 +198,9 @@ export const MaintenancesPage: React.FC = () => {
         }
         return (
           <Space size="small">
-            <CarOutlined style={{ color: '#1677ff' }} />
+            <CarOutlined style={{ color: '#ea580c' }} />
             <strong>{vehicle.licensePlate}</strong>
-            <Tag color="blue">{vehicle.vehicleType}</Tag>
+            <Tag color="gold">{vehicle.vehicleType}</Tag>
           </Space>
         );
       },
@@ -268,7 +268,6 @@ export const MaintenancesPage: React.FC = () => {
     <div>
       <PageHeader
         title="Mantenimientos y Gastos de Flota"
-        subtitle="Control de combustible, services programados, reparaciones y costos operativos por vehículo"
         extra={
           <CrudHeaderActions
             onRefresh={refetch}
@@ -280,9 +279,9 @@ export const MaintenancesPage: React.FC = () => {
         }
       />
 
-      <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
+      <Row gutter={[16, 16]} style={{ marginBottom: 18 }}>
         <Col xs={24} sm={12}>
-          <Card size="small" style={{ background: '#fff7e6', borderColor: '#ffd591' }}>
+          <Card size="small" style={{ background: '#fff7ed', borderColor: '#fed7aa' }}>
             <Statistic
               title={
                 hasActiveFilters
@@ -290,16 +289,16 @@ export const MaintenancesPage: React.FC = () => {
                   : 'Gasto Total Acumulado de la Flota'
               }
               value={formatCurrency(totalAmount)}
-              prefix={<DollarOutlined style={{ color: '#d46b08' }} />}
+              prefix={<DollarOutlined style={{ color: '#ea580c' }} />}
             />
           </Card>
         </Col>
         <Col xs={24} sm={12}>
-          <Card size="small" style={{ background: '#f0f5ff', borderColor: '#adc6ff' }}>
+          <Card size="small" style={{ background: '#fffbeb', borderColor: '#fde68a' }}>
             <Statistic
               title="Registros Contabilizados"
               value={totalRecords}
-              prefix={<ToolOutlined style={{ color: '#1677ff' }} />}
+              prefix={<ToolOutlined style={{ color: '#d97706' }} />}
             />
           </Card>
         </Col>
@@ -316,7 +315,7 @@ export const MaintenancesPage: React.FC = () => {
           hasActiveFilters={hasActiveFilters}
         >
           <Select
-            placeholder="Filtrar por Vehículo"
+            placeholder="Vehículo"
             allowClear
             showSearch
             optionFilterProp="label"

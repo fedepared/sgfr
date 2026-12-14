@@ -2,6 +2,7 @@ import { Pagination, Table } from 'antd';
 import type { TableProps } from 'antd';
 import type { ColumnsType, TablePaginationConfig } from 'antd/es/table';
 import type { PaginationInfo } from '../../interfaces';
+import { SGFR_COLORS } from '../../configs/theme.config';
 
 export interface DataTableProps<T extends object> {
   columns: ColumnsType<T>;
@@ -44,9 +45,18 @@ export function DataTable<T extends object>({
         pagination={false}
         onRow={onRow}
         onChange={onTableChange}
+        scroll={{ x: 'max-content' }}
       />
       {totalItems > 0 && (
-        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 16 }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            marginTop: 16,
+            paddingTop: 14,
+            borderTop: `1px solid ${SGFR_COLORS.borderSubtle}`,
+          }}
+        >
           <Pagination
             current={effectiveCurrent}
             pageSize={effectivePageSize}

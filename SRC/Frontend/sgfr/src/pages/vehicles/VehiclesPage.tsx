@@ -134,7 +134,7 @@ export const VehiclesPage: React.FC = () => {
       key: 'licensePlate',
       render: (text: string) => (
         <Space>
-          <CarOutlined style={{ color: '#1677ff' }} />
+          <CarOutlined style={{ color: '#ea580c' }} />
           <strong>{text}</strong>
         </Space>
       ),
@@ -143,7 +143,7 @@ export const VehiclesPage: React.FC = () => {
       title: 'Tipo de Vehículo',
       dataIndex: 'vehicleType',
       key: 'vehicleType',
-      render: (type: VehicleType) => <Tag color="blue">{type}</Tag>,
+      render: (type: VehicleType) => <Tag color="gold">{type}</Tag>,
     },
     {
       title: 'Capacidad (kg)',
@@ -198,7 +198,6 @@ export const VehiclesPage: React.FC = () => {
     <div>
       <PageHeader
         title="Gestión de Vehículos"
-        subtitle="Alta, baja, modificación y control de disponibilidad de la flota automotriz"
         extra={
           <CrudHeaderActions
             onRefresh={refetch}
@@ -221,7 +220,7 @@ export const VehiclesPage: React.FC = () => {
           hasActiveFilters={Boolean(appliedSearch || selectedStatus || selectedType)}
         >
           <Select
-            placeholder="Filtrar por tipo"
+            placeholder="Tipo"
             allowClear
             style={{ width: 170 }}
             value={selectedType}
@@ -233,7 +232,7 @@ export const VehiclesPage: React.FC = () => {
           />
 
           <Select
-            placeholder="Filtrar por estado"
+            placeholder="Estado"
             allowClear
             style={{ width: 180 }}
             value={selectedStatus}
