@@ -7,6 +7,12 @@ import apiRoutes from './routes';
 import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './swagger';
 
+import dns from 'node:dns';
+
+if (!process.env.VERCEL) {
+  dns.setServers(['8.8.8.8', '1.1.1.1']);
+}
+
 const app: Application = express();
 
 // Conexión a MongoDB para cuando está en local y cuando está deployado
